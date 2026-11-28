@@ -26,7 +26,7 @@ clear_var_name(char **var_name)
 static void
 skip_whitespace(ShellArithmeticContext *ctx)
 {
-  while (ctx->src[0] == ' ' || ctx->src[0] == '\t') {
+  while (ctx->src[0] == ' ' || ctx->src[0] == '\n' || ctx->src[0] == '\t') {
     ctx->src++;
   }
 }
