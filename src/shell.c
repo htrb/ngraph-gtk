@@ -1136,32 +1136,42 @@ check_quote_bquote(int quote, int bquote, int ch)
 
 static int find_matching_brace(const char *po);
 
+struct matching_delimiter_status {
+  int depth;
+  int in_squote;
+  int in_dquote;
+};
+
 static int
-find_matching_delimiter(const char *po, char lp, char rp)
+find_matching_delimiter(const char *po, char lp, char rp, struct matching_delimiter_status *status)
 {
   int i;
-  int depth = 1; // 開始時の '{' を含むため 1 からスタート
-  int in_squote = 0;
-  int in_dquote = 0;
+  struct matching_delimiter_status st;
+  st.depth = 1; // 開始時の '{' を含むため 1 からスタート
+  st.in_squote = 0;
+  st.in_dquote = 0;
 
+  if (status){
+    st = *status;
+  }
   for (i = 0; po[i] != '\0'; i++) {
     // skip escaped character
-    if (!in_squote && po[i] == '\\' && po[i + 1] != '\0') {
+    if (!st.in_squote && po[i] == '\\' && po[i + 1] != '\0') {
       i++;
       continue;
     }
 
     // check quote
-    if (!in_dquote && po[i] == '\'') {
-      in_squote = !in_squote;
+    if (!st.in_dquote && po[i] == '\'') {
+      st.in_squote = !st.in_squote;
       continue;
     }
-    if (!in_squote && po[i] == '"') {
-      in_dquote = !in_dquote;
+    if (!st.in_squote && po[i] == '"') {
+      st.in_dquote = !st.in_dquote;
       continue;
     }
 
-    if (in_squote || in_dquote) continue;
+    if (st.in_squote || st.in_dquote) continue;
     // skip {...}
     if (lp != '{' && po[i] == '$' && po[i + 1] == '{') {
       int brace_end = find_matching_brace(po + i + 2);
@@ -1172,41 +1182,56 @@ find_matching_delimiter(const char *po, char lp, char rp)
     }
     // skip lp...rp
     if (po[i] == lp) {
-      depth++;
+      st.depth++;
     } else if (po[i] == rp) {
-      depth--;
-      if (depth == 0) {
+      st.depth--;
+      if (st.depth == 0) {
+	if (status){
+	  *status = st;
+	}
 	return i; // Returns the position where the overall nesting level reaches 0 (i.e., the outermost rp)
       }
     }
   }
 
+  if (status) {
+    *status = st;
+    return i;
+  }
   return -1;
 }
 
 static int
 find_matching_brace(const char *po)
 {
-  return find_matching_delimiter(po, '{', '}');
+  return find_matching_delimiter(po, '{', '}', NULL);
 }
 
 static int
 find_matching_parenthesis(const char *po)
 {
-  return find_matching_delimiter(po, '(', ')');
+  return find_matching_delimiter(po, '(', ')', NULL);
+}
+
+static int
+find_matching_parenthesis_full(const char *po, struct matching_delimiter_status *status)
+{
+  return find_matching_delimiter(po, '(', ')', status);
 }
 
 struct quote {
   int quote, bquote, escape;
+  struct matching_delimiter_status paren;
 };
 
-#define check_quote_or_escape(q) ((q)->quote || (q)->bquote || (q)->escape)
+#define check_quote_or_escape(q) ((q)->quote || (q)->bquote || (q)->paren.depth || (q)->escape)
 
 static char *
 gettok(char **s,int *len,struct quote *quote,int *cend)
 {
   int i;
   char *po,*spo;
+  int modifier_end;
 
   *len = 0;
   if (*s==NULL) return NULL;
@@ -1222,7 +1247,7 @@ gettok(char **s,int *len,struct quote *quote,int *cend)
     return NULL;
   }
   spo=po+i;
-  if (!quote->quote && !quote->bquote) {
+  if (!quote->quote && !quote->bquote && !quote->paren.depth) {
     /* check speecial character */
     if (strchr(";&|<>()",po[i])!=NULL) {
       if ((po[i]=='&') && (po[i+1]=='&')) {
@@ -1244,10 +1269,16 @@ gettok(char **s,int *len,struct quote *quote,int *cend)
     }
   }
 
+  if (quote->paren.depth) {
+    modifier_end = find_matching_parenthesis_full(po, &quote->paren);
+    i += modifier_end;
+    if (quote->paren.depth == 0) {
+      i++;
+    }
+  }
   for (;(po[i]!='\0') &&
        (check_quote_or_escape(quote) || (strchr(";&|<> \t()",po[i])==NULL));
         i++) {
-    int modifier_end;
     /* check escapse */
     if (quote->escape) quote->escape=FALSE;
     else if (po[i]=='\\') {
@@ -1268,7 +1299,8 @@ gettok(char **s,int *len,struct quote *quote,int *cend)
       }
     }
     if (quote->quote != '\'' && po[i] == '$' && po[i+1] == '(') {
-      modifier_end = find_matching_parenthesis(po + i + 2);
+      quote->paren.depth++;
+      modifier_end = find_matching_parenthesis_full(po + i + 2, &quote->paren);
       if (modifier_end >= 0) {
 	i += modifier_end + 2;
       }
@@ -1472,10 +1504,10 @@ getcmdline_parse_tokens(char *tok2, struct cmdlist **cmdroot, struct cmdlist **p
     spo=gettok(&tok2,&len,quote,cend);
     if (check_quote_or_escape(quote2)) {
       l=strlen(prmcur->str);
-      if (quote2->quote || quote2->bquote) l++;
+      if (quote2->quote || quote2->bquote || quote2->paren.depth) l++;
       if ((po=g_malloc(len+l+1))==NULL) return -1;
       strcpy(po,prmcur->str);
-      if (quote2->quote || quote2->bquote) *(po+l-1)='\n';
+      if (quote2->quote || quote2->bquote || quote2->paren.depth) *(po+l-1)='\n';
       if (spo!=NULL) strncpy(po+l,spo,len);
       *(po+len+l)='\0';
       g_free(prmcur->str);
@@ -1530,6 +1562,9 @@ getcmdline(struct nshell *nshell,
   err=-1;
   quote.escape=FALSE;
   quote.quote=quote.bquote='\0';
+  quote.paren.depth = 0;
+  quote.paren.in_squote = 0;
+  quote.paren.in_dquote = 0;
   quote2 = quote;
   cend='\0';
   cmdroot=NULL;
@@ -1545,7 +1580,7 @@ getcmdline(struct nshell *nshell,
     if (tok == NULL) goto errexit;
 
     if (getcmdline_parse_tokens(tok, &cmdroot, &cmdcur, &prmcur, &quote, &quote2, &cend) < 0) goto errexit;
-  } while (quote.quote || quote.bquote || quote.escape || (cmdroot==NULL));
+  } while (check_quote_or_escape(&quote) || (cmdroot==NULL));
   *rcmdroot=cmdroot;
   g_free(tok);
   return 0;
