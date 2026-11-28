@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: 6.08.07\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-26 21:03+0900\n"
-"PO-Revision-Date: 2026-11-26 21:04+0900\n"
+"POT-Creation-Date: 2026-11-28 15:49+0900\n"
+"PO-Revision-Date: 2026-11-28 15:54+0900\n"
 "Last-Translator: Ito Hiroyuki <ZXB01226@nifty.com>\n"
 "Language-Team: Ito Hiroyuki <ZXB01226@nifty.com>\n"
 "Language: ja\n"
@@ -1127,7 +1127,9 @@ msgstr "CSV形式"
 msgid ""
 "If multiple delimiters (other than spaces) appear consecutively, they are "
 "treated as representing a corresponding number of columns with no data."
-msgstr "スペース以外の「区切り文字」が連続した場合、連続した数だけデータが無いカラムとして扱われる."
+msgstr ""
+"スペース以外の「区切り文字」が連続した場合、連続した数だけデータが無いカラム"
+"として扱われる."
 
 #: src/gtk/x11file.c:2744 src/gtk/x11file.c:2768
 msgid "_X math:"
@@ -1249,7 +1251,7 @@ msgstr "クリップ(_C)"
 
 #: src/gtk/x11file.c:3862
 msgid "Restrict the plotting of data to the area inside the axes."
-msgstr "データのプロットを軸の内側に制限する"
+msgstr "データのプロットを軸の内側に制限します."
 
 #: src/gtk/x11file.c:3888
 msgid "_Plot"
@@ -1286,7 +1288,7 @@ msgstr ""
 
 #: src/gtk/x11file.c:4567
 msgid "Launch an external program to edit the data file."
-msgstr "データファイルを編集するために外部プログラムを起動する."
+msgstr "データファイルを編集するために外部プログラムを起動します."
 
 #: src/gtk/x11file.c:4578 src/gtk/x11file.c:4668 src/gtk/x11file.c:4746
 #: src/gtk/x11gui.c:267
@@ -3085,6 +3087,19 @@ msgstr ""
 "ハイパボリックコサイン"
 
 #: src/gtk/completion_info_data.c:33
+#, fuzzy
+msgid ""
+"<b>date2mjd</b>(<i>$date</i>)\n"
+"Treats the argument string <i>$date</i> as an ISO 8601 formatted\n"
+"date/time (e.g., 2026-11-25T12:30:00Z)\n"
+"and returns the value converted to MJD."
+msgstr ""
+"<b>date2mjd</b>(<i>$date</i>)\n"
+"引数の文字列 <i>$date</i> をISO 8601形式の日付／日時\n"
+"(例：2026-11-25T12:30:00Z)として扱い、\n"
+"MJDに変換した値を返す。"
+
+#: src/gtk/completion_info_data.c:34
 msgid ""
 "<b>delta</b>(<i>x</i>)\n"
 "Kronecker delta (1 when <i>x</i> = 0, 0 otherwise)"
@@ -3092,7 +3107,7 @@ msgstr ""
 "<b>delta</b>(<i>x</i>)\n"
 "クロネッカーのδ(<i>x</i> = 0 のとき 1, それ以外は 0)"
 
-#: src/gtk/completion_info_data.c:34
+#: src/gtk/completion_info_data.c:35
 msgid ""
 "<b>dif</b>(<i>x</i>)\n"
 "Difference"
@@ -3100,7 +3115,7 @@ msgstr ""
 "<b>dif</b>(<i>x</i>)\n"
 "差分"
 
-#: src/gtk/completion_info_data.c:35
+#: src/gtk/completion_info_data.c:36
 msgid ""
 "<b>draw_arc</b>(<i>x, y, rx, ry, start, arc, pieslice, stroke, fill, close</"
 "i>)\n"
@@ -3122,7 +3137,7 @@ msgstr ""
 "<i>pieslice</i> が 0 以外の場合は扇形を描画する。\n"
 "<i>close</i> が 0 以外の場合は輪郭を閉じる。"
 
-#: src/gtk/completion_info_data.c:36
+#: src/gtk/completion_info_data.c:37
 msgid ""
 "<b>draw_errorbar</b>(<i>x, y, erx, ery, size</i>)\n"
 "draw errorbars from (<i>x - erx, y</i>) to (<i>x + erx, y</i>) and\n"
@@ -3136,7 +3151,7 @@ msgstr ""
 "<i>size</i> で tick の長さを指定できる。\n"
 "<i>size</i> が 0 のときはファイルオブジェクトのサイズ指定が使われる。"
 
-#: src/gtk/completion_info_data.c:37
+#: src/gtk/completion_info_data.c:38
 msgid ""
 "<b>draw_errorbar2</b>(<i>x1, y1, x2, y2, size</i>)\n"
 "draw an errorbar from (<i>x1, y1</i>) to (<i>x2, y2</i>).\n"
@@ -3148,7 +3163,7 @@ msgstr ""
 "<i>size</i> で tick の長さを指定できる。\n"
 "<i>size</i> が 0 のときはファイルオブジェクトのサイズ指定が使われる。"
 
-#: src/gtk/completion_info_data.c:38
+#: src/gtk/completion_info_data.c:39
 msgid ""
 "<b>draw_line</b>(<i>x1, y1, x2, y2, arrow, size</i>)\n"
 "draw a line form (<i>x1, y1</i>) to (<i>x2, y2</i>).\n"
@@ -3163,7 +3178,7 @@ msgstr ""
 "<i>size</i> で矢印の大きさを指定できる。\n"
 "<i>size</i> が 0 のときはファイルオブジェクトのサイズ指定が使われる。"
 
-#: src/gtk/completion_info_data.c:39
+#: src/gtk/completion_info_data.c:40
 msgid ""
 "<b>draw_mark</b>(<i>x, y, size</i>)\n"
 "draw a mark on (<i>x, y</i>). \n"
@@ -3175,7 +3190,7 @@ msgstr ""
 "<i>size</i> でマークのサイズを指定できる。\n"
 "<i>size</i> が 0 のときはファイルオブジェクトのサイズ指定が使われる。"
 
-#: src/gtk/completion_info_data.c:40
+#: src/gtk/completion_info_data.c:41
 msgid ""
 "<b>draw_polygon</b>(<i>ax, ay, stroke, fill</i>)\n"
 "draw polygon defined by coordinates (<i>ax</i>[0], <i>ay</i>[0]), (<i>ax</"
@@ -3191,7 +3206,7 @@ msgstr ""
 "<i>fill</i> には次の定数を指定できる。\n"
 "<b>FILL_RULE_NONE</b>, <b>FILL_RULE_EVEN_ODD</b>, <b>FILL_RULE_WINDING</b>"
 
-#: src/gtk/completion_info_data.c:41
+#: src/gtk/completion_info_data.c:42
 msgid ""
 "<b>draw_polyline</b>(<i>ax, ay</i>)\n"
 "connect coordinates (<i>ax</i>[0], <i>ay</i>[0]), (<i>ax</i>[1], <i>ay</"
@@ -3201,7 +3216,7 @@ msgstr ""
 "座標 (<i>ax</i>[0], <i>ay</i>[0]), (<i>ax</i>[1], <i>ay</i>[1]), ...\n"
 "を直線で結ぶ。"
 
-#: src/gtk/completion_info_data.c:42
+#: src/gtk/completion_info_data.c:43
 msgid ""
 "<b>draw_rect</b>(<i>x, y, w, h, stroke, fill</i>)\n"
 "draw a rectangle with (<i>x, y</i>) and (<i>x + w, y + h</i>) as diagonal "
@@ -3214,7 +3229,7 @@ msgstr ""
 "<i>stroke</i>, <i>fill</i> が 0 の場合はそれぞれ輪郭、塗りつぶしを描画しな"
 "い。"
 
-#: src/gtk/completion_info_data.c:43
+#: src/gtk/completion_info_data.c:44
 msgid ""
 "<b>draw_text</b>(<i>$str, x, y, dir</i>)\n"
 "Draw the string <i>$str</i> at (<i>x, y</i>).\n"
@@ -3224,7 +3239,7 @@ msgstr ""
 "(<i>x, y</i>) に文字列 <i>$str</i> を描画する。\n"
 "<i>dir</i> で方向を指定できる。"
 
-#: src/gtk/completion_info_data.c:44
+#: src/gtk/completion_info_data.c:45
 msgid ""
 "<b>draw_text_raw</b>(<i>$str, x, y, dir</i>)\n"
 "Draw the raw string <i>$str</i> at (<i>x, y</i>).\n"
@@ -3234,7 +3249,7 @@ msgstr ""
 "(<i>x, y</i>) に文字列 <i>$str</i> をそのまま描画する。\n"
 "<i>dir</i> で方向を指定できる。"
 
-#: src/gtk/completion_info_data.c:45
+#: src/gtk/completion_info_data.c:46
 msgid ""
 "<b>each</b>(<i>a, item, ex</i>)\n"
 "Evaluate <i>ex</i> for each element of the array <i>a</i>.\n"
@@ -3244,7 +3259,7 @@ msgstr ""
 "配列 <i>a</i> の各要素に対して、式 <i>ex</i> を評価する。\n"
 "配列の各要素は、第二引数に指定した変数 (<i>item</i>) で参照できる。"
 
-#: src/gtk/completion_info_data.c:46
+#: src/gtk/completion_info_data.c:47
 msgid ""
 "<b>each_with_index</b>(<i>a, item, index, ex</i>)\n"
 "Evaluate <i>ex</i> for each element of the array <i>a</i>.\n"
@@ -3256,7 +3271,7 @@ msgstr ""
 "配列の各要素は、第二引数に指定した変数 (<i>item</i>) で参照できる。\n"
 "繰り返しのカウンタは、第三引数に指定した変数 (<i>index</i>) で参照できる。"
 
-#: src/gtk/completion_info_data.c:47
+#: src/gtk/completion_info_data.c:48
 msgid ""
 "<b>ei</b>(<i>x</i>)\n"
 "compute the exponential integral Ei(<i>x</i>)"
@@ -3264,7 +3279,7 @@ msgstr ""
 "<b>ei</b>(<i>x</i>)\n"
 "積分指数関数 Ei(<i>x</i>)"
 
-#: src/gtk/completion_info_data.c:48
+#: src/gtk/completion_info_data.c:49
 msgid ""
 "<b>eq</b>(<i>x, y, prec</i>)\n"
 "True (= 1) when <i>x</i> == <i>y</i>.\n"
@@ -3276,7 +3291,7 @@ msgstr ""
 "<i>prec</i> で比較の桁数を指定できる\n"
 "(<i>prec</i> == 0 は完全一致)。"
 
-#: src/gtk/completion_info_data.c:49
+#: src/gtk/completion_info_data.c:50
 msgid ""
 "<b>erf</b>(<i>x</i>)\n"
 "error function erf(<i>x</i>)"
@@ -3284,7 +3299,7 @@ msgstr ""
 "<b>erf</b>(<i>x</i>)\n"
 "誤差関数 erf(<i>x</i>)"
 
-#: src/gtk/completion_info_data.c:50
+#: src/gtk/completion_info_data.c:51
 msgid ""
 "<b>erfc</b>(<i>x</i>)\n"
 "complementary error function erfc(<i>x</i>)"
@@ -3292,7 +3307,7 @@ msgstr ""
 "<b>erfc</b>(<i>x</i>)\n"
 "相補誤差関数 erfc(<i>x</i>)"
 
-#: src/gtk/completion_info_data.c:51
+#: src/gtk/completion_info_data.c:52
 msgid ""
 "<b>exp</b>(<i>x</i>)\n"
 "base-e exponential function (<i>x</i> &lt;= 690)"
@@ -3300,7 +3315,7 @@ msgstr ""
 "<b>exp</b>(<i>x</i>)\n"
 "指数関数 (<i>x</i>≦690)"
 
-#: src/gtk/completion_info_data.c:52
+#: src/gtk/completion_info_data.c:53
 msgid ""
 "<b>expm1</b>(<i>x</i>)\n"
 "exp(<i>x</i>)-1.\n"
@@ -3311,7 +3326,7 @@ msgstr ""
 "exp(<i>x</i>)-1\n"
 "<i>x</i> の値が 0 に近い場合でも正確に計算できる方法が用いられる。"
 
-#: src/gtk/completion_info_data.c:53
+#: src/gtk/completion_info_data.c:54
 msgid ""
 "<b>filename</b>(<i>$str, basename</i>)\n"
 "Assign filename of the the data object to the variable <i>$str</i>.\n"
@@ -3325,7 +3340,7 @@ msgstr ""
 "ファイル名からディレクトリ部分を取り除く。\n"
 "正しい UTF-8 文字列の場合、文字列の文字数を返す。"
 
-#: src/gtk/completion_info_data.c:54
+#: src/gtk/completion_info_data.c:55
 msgid ""
 "<b>filter</b>(<i>dest, src, item, ex</i>)\n"
 "Find elements in the array <i>src</i>\n"
@@ -3339,7 +3354,7 @@ msgstr ""
 "その結果が真である要素を配列 <i>dest</i> に設定する。\n"
 "配列の各要素は、第三引数に指定した変数 (<i>item</i>) で参照できる。"
 
-#: src/gtk/completion_info_data.c:55
+#: src/gtk/completion_info_data.c:56
 msgid ""
 "<b>find</b>(<i>a, item, ex</i>)\n"
 "Returns the value of the first element in the array <i>a</i>\n"
@@ -3351,7 +3366,7 @@ msgstr ""
 "その結果が真である最初の要素を返す。\n"
 "配列の各要素は、第二引数に指定した変数 (<i>item</i>) で参照できる。"
 
-#: src/gtk/completion_info_data.c:56
+#: src/gtk/completion_info_data.c:57
 msgid ""
 "<b>fit_calc</b>(<i>id, x</i>)\n"
 "When the plot type of the data object with <i>id</i> is fit,\n"
@@ -3361,7 +3376,7 @@ msgstr ""
 "ID が <i>id</i> の data オブジェクトのプロットタイプが fit のとき、\n"
 "対応する fit 結果 f(<i>x</i>) を計算する。"
 
-#: src/gtk/completion_info_data.c:57
+#: src/gtk/completion_info_data.c:58
 msgid ""
 "<b>fit_prm</b>(<i>id, x</i>)\n"
 "When the plot type of the data object with <i>id</i> is fit,\n"
@@ -3371,7 +3386,7 @@ msgstr ""
 "ID が <i>id</i> の data オブジェクトのプロットタイプが fit のとき、\n"
 "対応する fit object のフィールド \"%0<i>x</i>\" の値。"
 
-#: src/gtk/completion_info_data.c:58
+#: src/gtk/completion_info_data.c:59
 msgid ""
 "<b>fit_solve</b>(<i>id, y, x0, x1</i>)\n"
 "When the plot type of the data object with <i>id</i> is fit,\n"
@@ -3388,7 +3403,7 @@ msgstr ""
 "<i>x1</i> が 0 の場合はニュートン法それ以外の場合は二分法で計算する。\n"
 "正常に計算できなかった場合は UNDEF を返す。"
 
-#: src/gtk/completion_info_data.c:59
+#: src/gtk/completion_info_data.c:60
 msgid ""
 "<b>fmod</b>(<i>x, y</i>)\n"
 "compute the floating-point remainder of dividing <i>x</i> by <i>y</i>"
@@ -3396,7 +3411,7 @@ msgstr ""
 "<b>fmod</b>(<i>x, y</i>)\n"
 "<i>x</i> を <i>y</i> で割った浮動小数点剰余"
 
-#: src/gtk/completion_info_data.c:60
+#: src/gtk/completion_info_data.c:61
 msgid ""
 "<b>for</b>(<i>m, begin, end, step, ex</i>)\n"
 "Set the value in <i>step</i> from <i>begin</i> to <i>end</i> to the <i>m</i>-"
@@ -3411,7 +3426,7 @@ msgstr ""
 "<i>m</i> が負の時はメモリーへの設定は行われない。\n"
 "最後に評価された <i>ex</i> の値を返す。"
 
-#: src/gtk/completion_info_data.c:61
+#: src/gtk/completion_info_data.c:62
 msgid ""
 "<b>frac</b>(<i>x</i>)\n"
 "remainder"
@@ -3419,7 +3434,7 @@ msgstr ""
 "<b>frac</b>(<i>x</i>)\n"
 "<i>x</i> の小数部"
 
-#: src/gtk/completion_info_data.c:62
+#: src/gtk/completion_info_data.c:63
 msgid ""
 "<b>gamma</b>(<i>x</i>)\n"
 "gamma function"
@@ -3427,7 +3442,7 @@ msgstr ""
 "<b>gamma</b>(<i>x</i>)\n"
 "ガンマ関数 Γ(<i>x</i>)"
 
-#: src/gtk/completion_info_data.c:63
+#: src/gtk/completion_info_data.c:64
 msgid ""
 "<b>gauss</b>(<i>x</i>)\n"
 "largest integral value not greater than <i>x</i>"
@@ -3435,7 +3450,7 @@ msgstr ""
 "<b>gauss</b>(<i>x</i>)\n"
 "ガウスの記号[ ] ([<i>x</i>]は<i>x</i>を越えない最大の整数)"
 
-#: src/gtk/completion_info_data.c:64
+#: src/gtk/completion_info_data.c:65
 msgid ""
 "<b>ge</b>(<i>x, y, prec</i>)\n"
 "True (= 1) when <i>x</i> &gt;= <i>y</i>.\n"
@@ -3447,7 +3462,7 @@ msgstr ""
 "<i>prec</i> で比較の桁数を指定できる\n"
 "(<i>prec</i> == 0 は桁数指定なし)。"
 
-#: src/gtk/completion_info_data.c:65
+#: src/gtk/completion_info_data.c:66
 msgid ""
 "<b>getobj</b>(<i>$obj, $field, id</i>)\n"
 "Return the value of the <i>$field</i> of the <i>$obj</i> object which ID is "
@@ -3459,7 +3474,7 @@ msgstr ""
 "返す。\n"
 "field type が int, bool, enum, double の場合に利用できる。"
 
-#: src/gtk/completion_info_data.c:66
+#: src/gtk/completion_info_data.c:67
 msgid ""
 "<b>getobj_array</b>(<i>array, $obj, $field, id</i>)\n"
 "Set values of the <i>$field</i> of the <i>$obj</i> object which ID is <i>id</"
@@ -3473,7 +3488,7 @@ msgstr ""
 "field type が char*[], double[], int[] の場合に利用できる。\n"
 "設定した配列の要素数を返す。"
 
-#: src/gtk/completion_info_data.c:67
+#: src/gtk/completion_info_data.c:68
 msgid ""
 "<b>getobj_string</b>(<i>$str, $obj, $field, id</i>)\n"
 "Set the value of the <i>$field</i> of the <i>$obj</i> object which ID is "
@@ -3487,7 +3502,7 @@ msgstr ""
 "field type が char* の場合に利用できる。\n"
 "正しい UTF-8 文字列の場合、文字列の文字数を返す。"
 
-#: src/gtk/completion_info_data.c:68
+#: src/gtk/completion_info_data.c:69
 msgid ""
 "<b>gt</b>(<i>x, y, prec</i>)\n"
 "True (= 1) when <i>x</i> &gt; <i>y</i>.\n"
@@ -3499,7 +3514,7 @@ msgstr ""
 "<i>prec</i> で比較の桁数を指定できる\n"
 "(<i>prec</i> == 0 は桁数指定なし)。"
 
-#: src/gtk/completion_info_data.c:69
+#: src/gtk/completion_info_data.c:70
 msgid ""
 "<b>hn</b>(<i>n, x</i>)\n"
 "Hermite polynomials"
@@ -3507,7 +3522,7 @@ msgstr ""
 "<b>hn</b>(<i>n, x</i>)\n"
 "エルミート多項式"
 
-#: src/gtk/completion_info_data.c:70
+#: src/gtk/completion_info_data.c:71
 msgid ""
 "<b>hsb</b>(<i>h, s, b</i>)\n"
 "Set the R, G and B values of the color to <i>h, s, b</i> (0 &lt;= <i>h, s, "
@@ -3516,7 +3531,7 @@ msgstr ""
 "<b>hsb</b>(<i>h, s, b</i>)\n"
 "R, G, B の値をHSB値 <i>h, s, b</i> (0≦<i>h, s, b</i>≦1)から設定"
 
-#: src/gtk/completion_info_data.c:71
+#: src/gtk/completion_info_data.c:72
 msgid ""
 "<b>hsb2</b>(<i>h, s, b</i>)\n"
 "Set the R2, G2 and B2 values of the color to <i>h, s, b</i> (0 &lt;= <i>h, "
@@ -3525,7 +3540,7 @@ msgstr ""
 "<b>hsb2</b>(<i>h, s, b</i>)\n"
 "R2, G2, B2 の値をHSB値 <i>h, s, b</i> (0≦<i>h, s, b</i>≦1)から設定"
 
-#: src/gtk/completion_info_data.c:72
+#: src/gtk/completion_info_data.c:73
 msgid ""
 "<b>icbeta</b>(<i>a, b, x</i>)\n"
 "incomplete beta function"
@@ -3533,7 +3548,7 @@ msgstr ""
 "<b>icbeta</b>(<i>a, b, x</i>)\n"
 "不完全ベータ関数 I(<i>a, b, x</i>) (0 ≦ <i>x</i> ≦ 1) "
 
-#: src/gtk/completion_info_data.c:73
+#: src/gtk/completion_info_data.c:74
 msgid ""
 "<b>icgam</b>(<i>m, x</i>)\n"
 "incomplete gamma function"
@@ -3541,7 +3556,7 @@ msgstr ""
 "<b>icgam</b>(<i>m, x</i>)\n"
 "不完全ガンマ関数 Γ(<i>m, x</i>)"
 
-#: src/gtk/completion_info_data.c:74
+#: src/gtk/completion_info_data.c:75
 msgid ""
 "<b>if</b>(<i>x, ex1, ex2</i>)\n"
 "evaluate <i>ex1</i> when <i>x</i> != 0, evaluate <i>ex2</i> otherwise"
@@ -3549,7 +3564,7 @@ msgstr ""
 "<b>if</b>(<i>x, ex1, ex2</i>)\n"
 "<i>x</i> ≠ 0 のとき <i>ex1</i>, <i>x</i> == 0 のとき <i>ex2</i>"
 
-#: src/gtk/completion_info_data.c:75
+#: src/gtk/completion_info_data.c:76
 msgid ""
 "<b>in</b>(<i>n, x</i>)\n"
 "compute the regular modified cylindrical Bessel function of order |<i>n</"
@@ -3558,7 +3573,7 @@ msgstr ""
 "<b>in</b>(<i>n, x</i>)\n"
 "第1種<i>n</i>次変形ベッセル関数 I<sub><i>n</i></sub>(|<i>x</i>|)"
 
-#: src/gtk/completion_info_data.c:76
+#: src/gtk/completion_info_data.c:77
 msgid ""
 "<b>index</b>(<i>a, item, ex</i>)\n"
 "Returns the first index at which a given element in the array <i>a</i>\n"
@@ -3570,7 +3585,7 @@ msgstr ""
 "その結果が真である最初の位置を返す。\n"
 "配列の各要素は、第二引数に指定した変数 (<i>item</i>) で参照できる。"
 
-#: src/gtk/completion_info_data.c:77
+#: src/gtk/completion_info_data.c:78
 msgid ""
 "<b>int</b>(<i>x</i>)\n"
 "round to integer, toward zero"
@@ -3578,7 +3593,7 @@ msgstr ""
 "<b>int</b>(<i>x</i>)\n"
 "0に向かって切捨てた整数部"
 
-#: src/gtk/completion_info_data.c:78
+#: src/gtk/completion_info_data.c:79
 msgid ""
 "<b>inu</b>(<i>nu, x</i>)\n"
 "compute the regular modified Bessel function of fractional order |<i>nu</"
@@ -3588,7 +3603,7 @@ msgstr ""
 "第1種<i>nu</i>次変形ベッセル関数 (<i>nu</i> は正の実数) I<sub><i>nu</i></"
 "sub>(|<i>x</i>|)"
 
-#: src/gtk/completion_info_data.c:79
+#: src/gtk/completion_info_data.c:80
 msgid ""
 "<b>isbreak</b>(<i>x</i>)\n"
 "True if <i>x</i> is <b>BREAK</b>"
@@ -3596,7 +3611,7 @@ msgstr ""
 "<b>isbreak</b>(<i>x</i>)\n"
 "<i>x</i> が <b>BREAK</b> の場合真"
 
-#: src/gtk/completion_info_data.c:80
+#: src/gtk/completion_info_data.c:81
 msgid ""
 "<b>iscont</b>(<i>x</i>)\n"
 "True if <i>x</i> is <b>CONT</b>"
@@ -3604,7 +3619,7 @@ msgstr ""
 "<b>iscont</b>(<i>x</i>)\n"
 "<i>x</i> が <b>CONT</b> の場合真"
 
-#: src/gtk/completion_info_data.c:81
+#: src/gtk/completion_info_data.c:82
 msgid ""
 "<b>isnan</b>(<i>x</i>)\n"
 "True if <i>x</i> is <b>NAN</b>"
@@ -3612,7 +3627,7 @@ msgstr ""
 "<b>isnan</b>(<i>x</i>)\n"
 "<i>x</i> が <b>NAN</b> の場合真"
 
-#: src/gtk/completion_info_data.c:82
+#: src/gtk/completion_info_data.c:83
 msgid ""
 "<b>isnormal</b>(<i>x</i>)\n"
 "True if <i>x</i> is a normal number"
@@ -3620,7 +3635,7 @@ msgstr ""
 "<b>isnormal</b>(<i>x</i>)\n"
 "<i>x</i> が通常の数値の場合真"
 
-#: src/gtk/completion_info_data.c:83
+#: src/gtk/completion_info_data.c:84
 msgid ""
 "<b>isundef</b>(<i>x</i>)\n"
 "True if <i>x</i> is <b>UNDEF</b>"
@@ -3628,7 +3643,7 @@ msgstr ""
 "<b>isundef</b>(<i>x</i>)\n"
 "<i>x</i> が <b>UNDEF</b> の場合真"
 
-#: src/gtk/completion_info_data.c:84
+#: src/gtk/completion_info_data.c:85
 msgid ""
 "<b>jl</b>(<i>l, x</i>)\n"
 "compute the regular spherical Bessel function of order |<i>l</i>|, "
@@ -3637,7 +3652,7 @@ msgstr ""
 "<b>jl</b>(<i>l, x</i>)\n"
 "第1種<i>l</i>次球ベッセル関数 j<sub><i>l</i></sub>(|<i>x</i>|)"
 
-#: src/gtk/completion_info_data.c:85
+#: src/gtk/completion_info_data.c:86
 msgid ""
 "<b>jn</b>(<i>n, x</i>)\n"
 "compute the regular cylindrical Bessel function of order <i>n</i>, "
@@ -3646,7 +3661,7 @@ msgstr ""
 "<b>jn</b>(<i>n, x</i>)\n"
 "第1種<i>n</i>次ベッセル関数 J<sub><i>n</i></sub>(|<i>x</i>|)"
 
-#: src/gtk/completion_info_data.c:86
+#: src/gtk/completion_info_data.c:87
 msgid ""
 "<b>jnu</b>(<i>nu, x</i>)\n"
 "compute the regular cylindrical Bessel function of fractional order |<i>nu</"
@@ -3656,7 +3671,7 @@ msgstr ""
 "第1種<i>nu</i>次ベッセル関数 (<i>nu</i> は正の実数) J<sub><i>nu</i></sub>(|"
 "<i>x</i>|)"
 
-#: src/gtk/completion_info_data.c:87
+#: src/gtk/completion_info_data.c:88
 msgid ""
 "<b>kn</b>(<i>n, x</i>)\n"
 "compute the irregular modified cylindrical Bessel function of order |<i>n</"
@@ -3665,7 +3680,7 @@ msgstr ""
 "<b>kn</b>(<i>n, x</i>)\n"
 "第2種<i>n</i>次変形ベッセル関数 K<sub><i>n</i></sub>(|<i>x</i>|)"
 
-#: src/gtk/completion_info_data.c:88
+#: src/gtk/completion_info_data.c:89
 msgid ""
 "<b>knu</b>(<i>nu, x</i>)\n"
 "compute the irregular modified Bessel function of fractional order |<i>nu</"
@@ -3675,7 +3690,7 @@ msgstr ""
 "第2種<i>nu</i>次変形ベッセル関数 (<i>nu</i> は正の実数) K<sub><i>nu</i></"
 "sub>(|<i>x</i>|)"
 
-#: src/gtk/completion_info_data.c:89
+#: src/gtk/completion_info_data.c:90
 msgid ""
 "<b>le</b>(<i>x, y, prec</i>)\n"
 "True (= 1) when <i>x</i> &lt;= <i>y</i>.\n"
@@ -3687,7 +3702,7 @@ msgstr ""
 "<i>prec</i> で比較の桁数を指定できる\n"
 "(<i>prec</i> == 0 は桁数指定なし)。"
 
-#: src/gtk/completion_info_data.c:90
+#: src/gtk/completion_info_data.c:91
 msgid ""
 "<b>lgn</b>(<i>n, a, x</i>)\n"
 "evaluate the generalized Laguerre polynomials L<sup><i>a</i></sup><sub><i>n</"
@@ -3696,7 +3711,7 @@ msgstr ""
 "<b>lgn</b>(<i>n, a, x</i>)\n"
 "ラゲール倍多項式"
 
-#: src/gtk/completion_info_data.c:91
+#: src/gtk/completion_info_data.c:92
 msgid ""
 "<b>line_number</b>(<i></i>)\n"
 "File line number being processed (1st line is 1)"
@@ -3704,7 +3719,7 @@ msgstr ""
 "<b>line_number</b>(<i></i>)\n"
 "処理中のファイル行番号 (1行目が1)"
 
-#: src/gtk/completion_info_data.c:92
+#: src/gtk/completion_info_data.c:93
 msgid ""
 "<b>ln</b>(<i>x</i>)\n"
 "natural logarithmic function"
@@ -3712,7 +3727,7 @@ msgstr ""
 "<b>ln</b>(<i>x</i>)\n"
 "自然対数"
 
-#: src/gtk/completion_info_data.c:93
+#: src/gtk/completion_info_data.c:94
 msgid ""
 "<b>ln1p</b>(<i>x</i>)\n"
 "ln(1+<i>x</i>).\n"
@@ -3723,7 +3738,7 @@ msgstr ""
 "ln(1+<i>x</i>)\n"
 "<i>x</i> の値が 0 に近い場合でも正確に計算できる方法が用いられる。"
 
-#: src/gtk/completion_info_data.c:94
+#: src/gtk/completion_info_data.c:95
 msgid ""
 "<b>log</b>(<i>x</i>)\n"
 "base-10 logarithmic function"
@@ -3731,7 +3746,7 @@ msgstr ""
 "<b>log</b>(<i>x</i>)\n"
 "常用対数"
 
-#: src/gtk/completion_info_data.c:95
+#: src/gtk/completion_info_data.c:96
 msgid ""
 "<b>log1p</b>(<i>x</i>)\n"
 "log(1+<i>x</i>).\n"
@@ -3742,7 +3757,7 @@ msgstr ""
 "log(1+<i>x</i>)\n"
 "<i>x</i> の値が 0 に近い場合でも正確に計算できる方法が用いられる。"
 
-#: src/gtk/completion_info_data.c:96
+#: src/gtk/completion_info_data.c:97
 msgid ""
 "<b>lt</b>(<i>x, y, prec</i>)\n"
 "True (= 1) when <i>x</i> &lt; <i>y</i>.\n"
@@ -3754,7 +3769,7 @@ msgstr ""
 "<i>prec</i> で比較の桁数を指定できる\n"
 "(<i>prec</i> == 0 は桁数指定なし)。"
 
-#: src/gtk/completion_info_data.c:97
+#: src/gtk/completion_info_data.c:98
 msgid ""
 "<b>m</b>(<i>i, x</i>)\n"
 "assigns <i>x</i> to the <i>i</i>-th memory (<i>i</i> = 0 to 65535)\n"
@@ -3766,7 +3781,7 @@ msgstr ""
 "<i>i</i> が負のときは末尾からのインデックス\n"
 "(戻り値は <i>x</i>)"
 
-#: src/gtk/completion_info_data.c:98
+#: src/gtk/completion_info_data.c:99
 msgid ""
 "<b>map</b>(<i>dest, src, item, ex</i>)\n"
 "Evaluate <i>ex</i> for each element of the array <i>src</i>\n"
@@ -3778,7 +3793,7 @@ msgstr ""
 "その結果を配列 <i>dest</i> に設定する。\n"
 "配列の各要素は、第三引数に指定した変数 (<i>item</i>) で参照できる。"
 
-#: src/gtk/completion_info_data.c:99
+#: src/gtk/completion_info_data.c:100
 msgid ""
 "<b>marksize</b>(<i>x</i>)\n"
 "Set mark size to <i>x</i>"
@@ -3786,7 +3801,7 @@ msgstr ""
 "<b>marksize</b>(<i>x</i>)\n"
 "マークのサイズを<i>x</i>に設定"
 
-#: src/gtk/completion_info_data.c:100
+#: src/gtk/completion_info_data.c:101
 msgid ""
 "<b>marktype</b>(<i>x</i>)\n"
 "Set mark type to <i>x</i>"
@@ -3794,7 +3809,7 @@ msgstr ""
 "<b>marktype</b>(<i>x</i>)\n"
 "マークの種類を<i>x</i>に設定"
 
-#: src/gtk/completion_info_data.c:101
+#: src/gtk/completion_info_data.c:102
 msgid ""
 "<b>max</b>(<i>a, b, c, ...</i>)\n"
 "The largest value of arguments"
@@ -3802,7 +3817,7 @@ msgstr ""
 "<b>max</b>(<i>a, b, c, ...</i>)\n"
 "引数のうちもっとも大きな値"
 
-#: src/gtk/completion_info_data.c:102
+#: src/gtk/completion_info_data.c:103
 msgid ""
 "<b>min</b>(<i>a, b, c, ...</i>)\n"
 "The smallest value of arguments"
@@ -3810,7 +3825,7 @@ msgstr ""
 "<b>min</b>(<i>a, b, c, ...</i>)\n"
 "引数のうちもっとも小さな値"
 
-#: src/gtk/completion_info_data.c:103
+#: src/gtk/completion_info_data.c:104
 msgid ""
 "<b>mjd</b>(<i>year, month, day, hour, min, sec</i>)\n"
 "Modified Julian Date (date and time are given in UTC)"
@@ -3819,7 +3834,7 @@ msgstr ""
 "修正ユリウス日(<i>year</i>, <i>month</i>, <i>day</i> はグレゴリオ暦、"
 "<i>hour</i>, <i>min</i>, <i>sec</i> は UTC 時刻)"
 
-#: src/gtk/completion_info_data.c:104
+#: src/gtk/completion_info_data.c:105
 msgid ""
 "<b>mjd2day</b>(<i>mjd</i>)\n"
 "Gregorian calendar day corresponding to Modified Julian Day <i>mjd</i>"
@@ -3827,7 +3842,7 @@ msgstr ""
 "<b>mjd2day</b>(<i>mjd</i>)\n"
 "修正ユリウス日に対応するグレゴリオ暦の日"
 
-#: src/gtk/completion_info_data.c:105
+#: src/gtk/completion_info_data.c:106
 msgid ""
 "<b>mjd2month</b>(<i>mjd</i>)\n"
 "month of Gregorian calendar corresponding to Modified Julian Day <i>mjd</i>"
@@ -3835,7 +3850,7 @@ msgstr ""
 "<b>mjd2month</b>(<i>mjd</i>)\n"
 "修正ユリウス日に対応するグレゴリオ暦の月"
 
-#: src/gtk/completion_info_data.c:106
+#: src/gtk/completion_info_data.c:107
 msgid ""
 "<b>mjd2unix</b>(<i>mjd</i>)\n"
 "time represents the number of seconds elapsed since the Epoch at <i>mjd</i>"
@@ -3844,7 +3859,7 @@ msgstr ""
 "修正ユリウス日 <i>mjd</i> の1970年1月1日00:00:00 UTC からの経過秒数\n"
 "(うるう秒は考慮されない)"
 
-#: src/gtk/completion_info_data.c:107
+#: src/gtk/completion_info_data.c:108
 msgid ""
 "<b>mjd2wday</b>(<i>mjd</i>)\n"
 "The day of the week as a decimal range 1 to 7, Monday being 1 corresponding "
@@ -3853,7 +3868,7 @@ msgstr ""
 "<b>mjd2wday</b>(<i>mjd</i>)\n"
 "修正ユリウス日に対応するグレゴリオ暦の曜日 (1:月曜日から 7:日曜日)"
 
-#: src/gtk/completion_info_data.c:108
+#: src/gtk/completion_info_data.c:109
 msgid ""
 "<b>mjd2yday</b>(<i>mjd</i>)\n"
 "The day of the year as a decimal number (range 001 to 366) corresponding to "
@@ -3862,7 +3877,7 @@ msgstr ""
 "<b>mjd2yday</b>(<i>mjd</i>)\n"
 "修正ユリウス日に対応するグレゴリオ暦の 1 月 1 日からの通算日数 (1 から 366)"
 
-#: src/gtk/completion_info_data.c:109
+#: src/gtk/completion_info_data.c:110
 msgid ""
 "<b>mjd2year</b>(<i>mjd</i>)\n"
 "year of Gregorian calendar corresponding to Modified Julian Day <i>mjd</i>"
@@ -3870,7 +3885,7 @@ msgstr ""
 "<b>mjd2year</b>(<i>mjd</i>)\n"
 "修正ユリウス日に対応するグレゴリオ暦の年"
 
-#: src/gtk/completion_info_data.c:110
+#: src/gtk/completion_info_data.c:111
 msgid ""
 "<b>mtime</b>(<i></i>)\n"
 "returns last modification time of the file."
@@ -3878,7 +3893,7 @@ msgstr ""
 "<b>mtime</b>(<i></i>)\n"
 "ファイルの最終修正時刻を返す。"
 
-#: src/gtk/completion_info_data.c:111
+#: src/gtk/completion_info_data.c:112
 msgid ""
 "<b>neq</b>(<i>x, y, prec</i>)\n"
 "True (= 1) when <i>x</i> != <i>y</i>.\n"
@@ -3890,7 +3905,7 @@ msgstr ""
 "<i>prec</i> で比較の桁数を指定できる\n"
 "(<i>prec</i> == 0 は完全一致)。"
 
-#: src/gtk/completion_info_data.c:112
+#: src/gtk/completion_info_data.c:113
 msgid ""
 "<b>not</b>(<i>x</i>)\n"
 "True (= 1) when <i>x</i> == 0"
@@ -3898,7 +3913,7 @@ msgstr ""
 "<b>not</b>(<i>x</i>)\n"
 "<i>x</i> == 0 のとき真(=1)"
 
-#: src/gtk/completion_info_data.c:113
+#: src/gtk/completion_info_data.c:114
 msgid ""
 "<b>obj_alpha</b>(<i>id, obj</i>)\n"
 "Set the A and A2 value to the same value as the instance of <i>obj</i> whose "
@@ -3912,7 +3927,7 @@ msgstr ""
 "<i>obj</i> は <b>DATA_OBJ</b>, <b>PATH_OBJ</b>, <b>ARC_OBJ</b>, <b>MARK_OBJ</"
 "b>, <b>TEXT_OBJ</b> のいずれか。"
 
-#: src/gtk/completion_info_data.c:114
+#: src/gtk/completion_info_data.c:115
 msgid ""
 "<b>obj_color</b>(<i>id, obj</i>)\n"
 "Set the R, G, B, R2, G2 and B2 values to the same value as the instance of "
@@ -3926,7 +3941,7 @@ msgstr ""
 "<i>obj</i> は <b>DATA_OBJ</b>, <b>PATH_OBJ</b>, <b>ARC_OBJ</b>, <b>MARK_OBJ</"
 "b>, <b>TEXT_OBJ</b> のいずれか。"
 
-#: src/gtk/completion_info_data.c:115
+#: src/gtk/completion_info_data.c:116
 msgid ""
 "<b>on_end</b>(<i>proc</i>)\n"
 "Evaluate <i>proc</i> at the end of plottong the data object."
@@ -3934,7 +3949,7 @@ msgstr ""
 "<b>on_end</b>(<i>proc</i>)\n"
 "データオブジェクトの描画終了時に<i>proc</i>を評価する。"
 
-#: src/gtk/completion_info_data.c:116
+#: src/gtk/completion_info_data.c:117
 msgid ""
 "<b>or</b>(<i>x, y</i>)\n"
 "True (= 1) when (<i>x</i> != 0) or (<i>y</i> != 0)"
@@ -3942,7 +3957,7 @@ msgstr ""
 "<b>or</b>(<i>x, y</i>)\n"
 "(<i>x</i>≠0) or (<i>y</i>≠0) のとき真(=1)"
 
-#: src/gtk/completion_info_data.c:117
+#: src/gtk/completion_info_data.c:118
 msgid ""
 "<b>parameter</b>(<i>id</i>)\n"
 "Returns the value of the prameter object which ID is <i>id</i>."
@@ -3950,7 +3965,7 @@ msgstr ""
 "<b>parameter</b>(<i>id</i>)\n"
 "ID が <i>id</i> の parameter オブジェクトの設定値を返す"
 
-#: src/gtk/completion_info_data.c:118
+#: src/gtk/completion_info_data.c:119
 msgid ""
 "<b>pn</b>(<i>l, x</i>)\n"
 "evaluate the Legendre polynomial P<sub>l</sub>(<i>x</i>) for a specific "
@@ -3959,7 +3974,7 @@ msgstr ""
 "<b>pn</b>(<i>l, x</i>)\n"
 "ルジャンドル多項式"
 
-#: src/gtk/completion_info_data.c:119
+#: src/gtk/completion_info_data.c:120
 msgid ""
 "<b>pop</b>(<i>a ,n</i>)\n"
 "remove the last <i>n</n> elements of array <i>a</i> (<i>n</i> = 0 is as same "
@@ -3971,7 +3986,7 @@ msgstr ""
 "と同義)。\n"
 "操作後の配列の要素数を返す。"
 
-#: src/gtk/completion_info_data.c:120
+#: src/gtk/completion_info_data.c:121
 msgid ""
 "<b>printf</b>(<i>$format, v1, v2, ...</i>)\n"
 "Converts <i>v1, v2, ...</i> to a string according to <i>$format</i>\n"
@@ -3983,7 +3998,7 @@ msgstr ""
 "文字列に変換して information window に表示する。\n"
 "変換された文字列の文字数を返す。"
 
-#: src/gtk/completion_info_data.c:121
+#: src/gtk/completion_info_data.c:122
 msgid ""
 "<b>prog1</b>(<i>arg1, arg2, ...</i>)\n"
 "Evaluate the arguments and return the evaluated value of the first argument"
@@ -3991,7 +4006,7 @@ msgstr ""
 "<b>prog1</b>(<i>arg1, arg2, ...</i>)\n"
 "引数を評価し、最初の引数の値を返す"
 
-#: src/gtk/completion_info_data.c:122
+#: src/gtk/completion_info_data.c:123
 msgid ""
 "<b>prog2</b>(<i>arg1, arg2, ...</i>)\n"
 "Evaluate the arguments and return the evaluated value of the second argument"
@@ -3999,7 +4014,7 @@ msgstr ""
 "<b>prog2</b>(<i>arg1, arg2, ...</i>)\n"
 "引数を評価し、2 番目の引数の値を返す"
 
-#: src/gtk/completion_info_data.c:123
+#: src/gtk/completion_info_data.c:124
 msgid ""
 "<b>progn</b>(<i>arg1, arg2, ...</i>)\n"
 "Evaluate the arguments and return the evaluated value of the last argument"
@@ -4007,7 +4022,7 @@ msgstr ""
 "<b>progn</b>(<i>arg1, arg2, ...</i>)\n"
 "引数を評価し、最後の引数の値を返す"
 
-#: src/gtk/completion_info_data.c:124
+#: src/gtk/completion_info_data.c:125
 msgid ""
 "<b>push</b>(<i>a, x</i>)\n"
 "adds new element <i>x</i> to the end of an array <i>a</i>.\n"
@@ -4017,7 +4032,7 @@ msgstr ""
 "配列 <i>a</i> の末尾に <i>x</i> を追加する。\n"
 "操作後の配列の要素数を返す。"
 
-#: src/gtk/completion_info_data.c:125
+#: src/gtk/completion_info_data.c:126
 msgid ""
 "<b>puts</b>(<i>$str</i>)\n"
 "Show <i>$str</i> in the information window.\n"
@@ -4027,7 +4042,7 @@ msgstr ""
 "<i>$str</i> を information window に表示する。\n"
 "<i>$str</i> に含まれる文字数を返す。"
 
-#: src/gtk/completion_info_data.c:126
+#: src/gtk/completion_info_data.c:127
 msgid ""
 "<b>qinv</b>(<i>x</i>)\n"
 "inverse complementary error function"
@@ -4035,7 +4050,7 @@ msgstr ""
 "<b>qinv</b>(<i>x</i>)\n"
 "誤差関数 erfc(<i>x</i>) の逆関数"
 
-#: src/gtk/completion_info_data.c:127
+#: src/gtk/completion_info_data.c:128
 msgid ""
 "<b>rand</b>(<i>x</i>)\n"
 "returns a random value equally distributed over the range [0..<i>x</i>)"
@@ -4043,7 +4058,7 @@ msgstr ""
 "<b>rand</b>(<i>x</i>)\n"
 "0≦<b>rand</b>(<i>x</i>)＜<i>x</i> (<i>x</i>＞0のとき)の乱数"
 
-#: src/gtk/completion_info_data.c:128
+#: src/gtk/completion_info_data.c:129
 msgid ""
 "<b>reduce</b>(<i>a, item, result, ex</i>)\n"
 "Evaluate <i>ex</i> for each element of the array <i>a</i>\n"
@@ -4058,7 +4073,7 @@ msgstr ""
 "前回の繰り返しにおける計算結果は、第三引数に指定した変数 (<i>result</i>) で参"
 "照できる。"
 
-#: src/gtk/completion_info_data.c:129
+#: src/gtk/completion_info_data.c:130
 msgid ""
 "<b>rgb</b>(<i>r, g, b</i>)\n"
 "Set the R, G and B values of the color to <i>r, g, b</i> (0 &lt;= <i>r, g, "
@@ -4067,7 +4082,7 @@ msgstr ""
 "<b>rgb</b>(<i>r, g, b</i>)\n"
 "R, G, B 値をそれぞれ <i>r, g, b</i> (0≦<i>r, g, b</i>≦1)に設定"
 
-#: src/gtk/completion_info_data.c:130
+#: src/gtk/completion_info_data.c:131
 msgid ""
 "<b>rgb2</b>(<i>r, g, b</i>)\n"
 "Set the R2, G2 and B2 values of the color to <i>r, g, b</i> (0 &lt;= <i>r, "
@@ -4076,7 +4091,7 @@ msgstr ""
 "<b>rgb2</b>(<i>r, g, b</i>)\n"
 "R2, G2, B2 値をそれぞれ <i>r, g, b</i> (0≦<i>r, g, b</i>≦1)に設定"
 
-#: src/gtk/completion_info_data.c:131
+#: src/gtk/completion_info_data.c:132
 msgid ""
 "<b>rm</b>(<i>i</i>)\n"
 "the value of the current <i>i</i>-th memory (<i>i</i> = 0 to 65535),\n"
@@ -4086,7 +4101,7 @@ msgstr ""
 "現在の第<i>i</i>メモリーの値(<i>i</i> = 0〜65535)\n"
 "<i>i</i> が負のときは末尾からのインデックス"
 
-#: src/gtk/completion_info_data.c:132
+#: src/gtk/completion_info_data.c:133
 msgid ""
 "<b>round</b>(<i>x, digit</i>)\n"
 "round the number <i>x</i>, away from zero.\n"
@@ -4096,7 +4111,7 @@ msgstr ""
 "<i>x</i>を四捨五入した値を返す。\n"
 "<i>digit</i> で四捨五入した結果の桁数を指定できる。"
 
-#: src/gtk/completion_info_data.c:133
+#: src/gtk/completion_info_data.c:134
 msgid ""
 "<b>rsort</b>(<i>a, ignore_case</i>)\n"
 "reverse sort elements of array <i>a</i>\n"
@@ -4108,7 +4123,7 @@ msgstr ""
 "文字列に含まれる ascii 文字の\n"
 "大文字小文字を区別せずに比較する。"
 
-#: src/gtk/completion_info_data.c:134
+#: src/gtk/completion_info_data.c:135
 msgid ""
 "<b>sheet_cell</b>(<i>row, col</i>), <b>sheet_cell</b>(<i>id, row, col</i>)\n"
 "Returns a cell value from the current sheet or a data object\n"
@@ -4126,7 +4141,7 @@ msgstr ""
 "引数2つ: 行, 列 (現在のシート)\n"
 "引数3つ: ID, 行, 列 (指定したIDのデータオブジェクト)"
 
-#: src/gtk/completion_info_data.c:135
+#: src/gtk/completion_info_data.c:136
 msgid ""
 "<b>sheet_cell_text</b>(<i>$var, row, col</i>), <b>sheet_cell_text</"
 "b>(<i>$var, id, row, col</i>)\n"
@@ -4148,7 +4163,7 @@ msgstr ""
 "引数3つ: 文字列変数, 行, 列 (現在のシート)\n"
 "引数4つ: 文字列変数, ID, 行, 列 (指定したIDのデータオブジェクト)"
 
-#: src/gtk/completion_info_data.c:136
+#: src/gtk/completion_info_data.c:137
 msgid ""
 "<b>sheet_col_values</b>(<i>array, col[, start[, end]]</i>)\n"
 "Assigns column data from the current sheet\n"
@@ -4168,7 +4183,7 @@ msgstr ""
 "引数3つ: 配列, 列, 開始行 (開始行から最後の行まで)\n"
 "引数4つ: 配列, 列, 開始行, 終了行 (開始行から終了行まで)"
 
-#: src/gtk/completion_info_data.c:137
+#: src/gtk/completion_info_data.c:138
 msgid ""
 "<b>sheet_name</b>(<i>$var</i>)\n"
 "Assigns the name of the current sheet\n"
@@ -4177,7 +4192,7 @@ msgstr ""
 "<b>sheet_name</b>(<i>$var</i>)\n"
 "<i>$var</i> に現在のシート名を代入する。"
 
-#: src/gtk/completion_info_data.c:138
+#: src/gtk/completion_info_data.c:139
 msgid ""
 "<b>sheet_row_values</b>(<i>array, row[, start[, end]]</i>)\n"
 "Assigns row data from the current sheet to the specified array.\n"
@@ -4197,7 +4212,7 @@ msgstr ""
 "引数3つ: 配列, 行, 開始列 (開始列から最後の列まで)\n"
 "引数4つ: 配列, 行, 開始列, 終了列 (開始列から終了列まで)"
 
-#: src/gtk/completion_info_data.c:139
+#: src/gtk/completion_info_data.c:140
 msgid ""
 "<b>shift</b>(<i>a, n</i>)\n"
 "remove the first <i>n</i> elements of array <i>a</i> (<i>n</i> = 0 is as "
@@ -4210,7 +4225,7 @@ msgstr ""
 "残りの要素は前に詰められる。\n"
 "操作後の配列の要素数を返す。"
 
-#: src/gtk/completion_info_data.c:140
+#: src/gtk/completion_info_data.c:141
 msgid ""
 "<b>sign</b>(<i>x</i>)\n"
 "positive / negative sign (-1 with <i>x</i> &lt; 0, 1 with <i>x</i> &gt;= 0)"
@@ -4218,7 +4233,7 @@ msgstr ""
 "<b>sign</b>(<i>x</i>)\n"
 "正負の符号 (<i>x</i> ＜ 0 で -1、<i>x</i> ≧ 0 で 1)"
 
-#: src/gtk/completion_info_data.c:141
+#: src/gtk/completion_info_data.c:142
 msgid ""
 "<b>sin</b>(<i>x</i>)\n"
 "sine function"
@@ -4226,7 +4241,7 @@ msgstr ""
 "<b>sin</b>(<i>x</i>)\n"
 "サイン"
 
-#: src/gtk/completion_info_data.c:142
+#: src/gtk/completion_info_data.c:143
 msgid ""
 "<b>sinh</b>(<i>x</i>)\n"
 "hyperbolic sine function"
@@ -4234,7 +4249,7 @@ msgstr ""
 "<b>sinh</b>(<i>x</i>)\n"
 "ハイパボリックサイン"
 
-#: src/gtk/completion_info_data.c:143
+#: src/gtk/completion_info_data.c:144
 msgid ""
 "<b>size</b>(<i>a</i>)\n"
 "number of elements of array <i>a</i>"
@@ -4242,7 +4257,7 @@ msgstr ""
 "<b>size</b>(<i>a</i>)\n"
 "配列 <i>a</i> の要素数"
 
-#: src/gtk/completion_info_data.c:144
+#: src/gtk/completion_info_data.c:145
 msgid ""
 "<b>sort</b>(<i>a, ignore_case</i>)\n"
 "sort elements of array <i>a</i>\n"
@@ -4254,7 +4269,7 @@ msgstr ""
 "文字列に含まれる ascii 文字の\n"
 "大文字小文字を区別せずに比較する。"
 
-#: src/gtk/completion_info_data.c:145
+#: src/gtk/completion_info_data.c:146
 msgid ""
 "<b>sprintf</b>(<i>$str, $format, v1, v2, ...</i>)\n"
 "Converts <i>v1, v2, ...</i> to a string according to <i>$format</i>\n"
@@ -4266,7 +4281,7 @@ msgstr ""
 "文字列に変換して <i>$str</i> に代入する。\n"
 "変換された文字列の文字数を返す。"
 
-#: src/gtk/completion_info_data.c:146
+#: src/gtk/completion_info_data.c:147
 msgid ""
 "<b>sqr</b>(<i>x</i>)\n"
 "squaring"
@@ -4274,7 +4289,7 @@ msgstr ""
 "<b>sqr</b>(<i>x</i>)\n"
 "二乗"
 
-#: src/gtk/completion_info_data.c:147
+#: src/gtk/completion_info_data.c:148
 msgid ""
 "<b>sqrt</b>(<i>x</i>)\n"
 "square root"
@@ -4282,7 +4297,7 @@ msgstr ""
 "<b>sqrt</b>(<i>x</i>)\n"
 "平方根"
 
-#: src/gtk/completion_info_data.c:148
+#: src/gtk/completion_info_data.c:149
 msgid ""
 "<b>srand</b>(<i>x</i>)\n"
 "Sets the seed for the random number generator which is used by the <b>rand</"
@@ -4291,7 +4306,7 @@ msgstr ""
 "<b>srand</b>(<i>x</i>)\n"
 "<b>rand</b>() 関数で作られる疑似乱数系列の新しい種を設定する。"
 
-#: src/gtk/completion_info_data.c:149
+#: src/gtk/completion_info_data.c:150
 msgid ""
 "<b>strftime</b>(<i>$str, $fmt, t, utc</i>)\n"
 "convers <i>t</i> (the number of seconds elapsed since the Epoch)\n"
@@ -4307,7 +4322,7 @@ msgstr ""
 "<i>utc</i> が偽 (0) の時はローカル時刻、\n"
 "それ以外の場合は協定世界時 (UTC) に変換する。"
 
-#: src/gtk/completion_info_data.c:150
+#: src/gtk/completion_info_data.c:151
 msgid ""
 "<b>string</b>(<i>$str, value</i>)\n"
 "Converts <i>value</i> to a string and set to <i>$str</i>.\n"
@@ -4317,7 +4332,7 @@ msgstr ""
 "数値 <i>value</i> を文字列に変換して <i>$str</i> に代入する。\n"
 "<i>value</i> を返す。"
 
-#: src/gtk/completion_info_data.c:151
+#: src/gtk/completion_info_data.c:152
 msgid ""
 "<b>string_append</b>(<i>$dest, $src</i>)\n"
 "Adds the string <i>$src</i> onto the end of the string <i>$dest</i>."
@@ -4325,7 +4340,7 @@ msgstr ""
 "<b>string_append</b>(<i>$dest, $src</i>)\n"
 "文字列 <i>$dest</i> の最後に文字列 <i>$src</i> を連結する。"
 
-#: src/gtk/completion_info_data.c:152
+#: src/gtk/completion_info_data.c:153
 msgid ""
 "<b>string_column</b>(<i>$dest, index</i>)\n"
 "Set <i>index</i>th column in the reading data-line to the string <i>$dest</"
@@ -4336,7 +4351,7 @@ msgstr ""
 "文字列を <i>$dest</i> に代入する。\n"
 "<i>index</i> が 0 のときは行全体の文字列が代入される。"
 
-#: src/gtk/completion_info_data.c:153
+#: src/gtk/completion_info_data.c:154
 msgid ""
 "<b>string_compare</b>(<i>$str1, $str2, ignore_case</i>)\n"
 "Compare two strings, ignoring the case of ASCII characters when "
@@ -4349,7 +4364,7 @@ msgstr ""
 "<i>ignore_case</i> が 0 以外の場合は文字列に含まれる ascii 文字の\n"
 "大文字小文字を区別せずに比較する。"
 
-#: src/gtk/completion_info_data.c:154
+#: src/gtk/completion_info_data.c:155
 msgid ""
 "<b>string_down</b>(<i>$dest, $src</i>)\n"
 "Converts all uppercase ASCII letters to lowercase ASCII letters in the "
@@ -4359,7 +4374,7 @@ msgstr ""
 "文字列 <i>$src</i> に含まれる ascii 文字を小文字にした\n"
 "文字列を <i>$dest</i> に代入する。"
 
-#: src/gtk/completion_info_data.c:155
+#: src/gtk/completion_info_data.c:156
 msgid ""
 "<b>string_erase</b>(<i>$str, pos, len</i>)\n"
 "Removes <i>len</i> characters from the string <i>$str</i>, starting at "
@@ -4370,7 +4385,7 @@ msgstr ""
 "る。\n"
 "UTF-8 以外の文字列では使えない。"
 
-#: src/gtk/completion_info_data.c:156
+#: src/gtk/completion_info_data.c:157
 msgid ""
 "<b>string_float</b>(<i>$str</i>)\n"
 "Converts the string <i>$str</i> to a floating-point value and return the "
@@ -4379,7 +4394,7 @@ msgstr ""
 "<b>string_float</b>(<i>$str</i>)\n"
 "<i>$str</i> を浮動小数点に変換し、その値を返す。"
 
-#: src/gtk/completion_info_data.c:157
+#: src/gtk/completion_info_data.c:158
 msgid ""
 "<b>string_float_array</b>(<i>dest, $ary</i>)\n"
 "Converts the string element of the array <i>$ary</i>\n"
@@ -4390,7 +4405,7 @@ msgstr ""
 "配列 <i>$ary</i> の各要素を浮動小数点に変換し、\n"
 "その値を配列 <i>dest</i> に代入する。"
 
-#: src/gtk/completion_info_data.c:158
+#: src/gtk/completion_info_data.c:159
 msgid ""
 "<b>string_insert</b>(<i>$dest, $src, pos</i>)\n"
 "Inserts the string <i>$src</i> into the string <i>$dest</i> at the position "
@@ -4400,7 +4415,7 @@ msgstr ""
 "文字列 <i>$dest</i> の <i>pos</i> 番目の文字の前に文字列 <i>$src</i> を挿入す"
 "る。"
 
-#: src/gtk/completion_info_data.c:159
+#: src/gtk/completion_info_data.c:160
 msgid ""
 "<b>string_join</b>(<i>$dest, $sep, $array</i>)\n"
 "Joins a number of strings in the array <i>$array</i>\n"
@@ -4411,7 +4426,7 @@ msgstr ""
 "文字列の配列 <i>$array</i> の各要素を連結して <i>$dest</i> に代入する。\n"
 "各要素のあいだには、文字列 <i>$sep</i> が挿入される。"
 
-#: src/gtk/completion_info_data.c:160
+#: src/gtk/completion_info_data.c:161
 msgid ""
 "<b>string_length</b>(<i>$str</i>)\n"
 "Return the length of the string <i>$str</i> in characters."
@@ -4420,7 +4435,7 @@ msgstr ""
 "<i>$str</i> に含まれる文字数を返す。\n"
 "UTF-8 以外の文字列では使えない。"
 
-#: src/gtk/completion_info_data.c:161
+#: src/gtk/completion_info_data.c:162
 msgid ""
 "<b>string_match</b>(<i>$str, $regexp, ignore_case</i>)\n"
 "Scans for a match in the string <i>$str</i> for the regular expression "
@@ -4434,7 +4449,7 @@ msgstr ""
 "<i>ignore_case</i> が 0 以外の場合は文字列に含まれる ascii 文字の大文字小文字"
 "を区別せずに比較する。"
 
-#: src/gtk/completion_info_data.c:162
+#: src/gtk/completion_info_data.c:163
 msgid ""
 "<b>string_prepend</b>(<i>$dest, $src</i>)\n"
 "Adds the string <i>$src</i> onto the start of the string <i>$dest</i>."
@@ -4442,7 +4457,7 @@ msgstr ""
 "<b>string_prepend</b>(<i>$dest, $src</i>)\n"
 "文字列 <i>$dest</i> の最初に文字列 <i>$src</i> を連結する。"
 
-#: src/gtk/completion_info_data.c:163
+#: src/gtk/completion_info_data.c:164
 msgid ""
 "<b>string_replace</b>(<i>$dest, $src, $regexp, $replacement, ignore_case</"
 "i>)\n"
@@ -4464,7 +4479,7 @@ msgstr ""
 "<i>ignore_case</i> が 0 以外の場合は文字列に含まれる ascii 文字の大文字小文字"
 "を区別せずに比較する。"
 
-#: src/gtk/completion_info_data.c:164
+#: src/gtk/completion_info_data.c:165
 msgid ""
 "<b>string_reverse</b>(<i>$dest, $src</i>)\n"
 "Reverses the UTF-8 string <i>$src</i> and set to the string <i>$dest</i>."
@@ -4473,7 +4488,7 @@ msgstr ""
 "文字列 <i>$src</i> の並びを逆にした文字列を <i>$dest</i> に代入する。\n"
 "UTF-8 以外の文字列では使えない。"
 
-#: src/gtk/completion_info_data.c:165
+#: src/gtk/completion_info_data.c:166
 msgid ""
 "<b>string_split</b>(<i>$dest, $src, $separator, use_regexp</i>)\n"
 "Splits the string <i>$src</i> into pieces, using the given <i>$separator</"
@@ -4492,7 +4507,7 @@ msgstr ""
 "<i>use_regexp</i> が 2 の場合、文字列に含まれる\n"
 "ascii 文字の大文字小文字を区別せずに分割する。"
 
-#: src/gtk/completion_info_data.c:166
+#: src/gtk/completion_info_data.c:167
 msgid ""
 "<b>string_split_float</b>(<i>dest, $src, $separator, use_regexp</i>)\n"
 "Splits the string <i>$src</i> into pieces, using the given <i>$separator</"
@@ -4512,7 +4527,7 @@ msgstr ""
 "<i>use_regexp</i> が 2 の場合、文字列に含まれる\n"
 "ascii 文字の大文字小文字を区別せずに分割する。"
 
-#: src/gtk/completion_info_data.c:167
+#: src/gtk/completion_info_data.c:168
 msgid ""
 "<b>string_strip</b>(<i>$str</i>)\n"
 "Removes leading and trailing whitespace from the string <i>$str</i>."
@@ -4520,7 +4535,7 @@ msgstr ""
 "<b>string_strip</b>(<i>$str</i>)\n"
 "文字列 <i>$str</i> の先頭、最後にある空白文字を削除する。"
 
-#: src/gtk/completion_info_data.c:168
+#: src/gtk/completion_info_data.c:169
 msgid ""
 "<b>string_substring</b>(<i>$dest, $src, start, end</i>)\n"
 "Copies a substring out of a UTF-8 encoded string <i>$src</i>.\n"
@@ -4532,7 +4547,7 @@ msgstr ""
 "文字列を <i>$dest</i> に代入する。\n"
 "UTF-8 以外の文字列では使えない。"
 
-#: src/gtk/completion_info_data.c:169
+#: src/gtk/completion_info_data.c:170
 msgid ""
 "<b>string_truncate</b>(<i>$str, len</i>)\n"
 "Cuts off the end of the string <i>$str</i>, leaving the first <i>len</i> "
@@ -4542,7 +4557,7 @@ msgstr ""
 "文字列 <i>$str</i> の先頭 len 文字以降を削除する。\n"
 "UTF-8 以外の文字列では使えない。"
 
-#: src/gtk/completion_info_data.c:170
+#: src/gtk/completion_info_data.c:171
 msgid ""
 "<b>string_up</b>(<i>$dest, $src</i>)\n"
 "Converts all lowercase ASCII letters to uppercase ASCII letters in the "
@@ -4552,7 +4567,7 @@ msgstr ""
 "文字列 <i>$src</i> に含まれる ascii 文字を大文字にした\n"
 "文字列を <i>$dest</i> に代入する。"
 
-#: src/gtk/completion_info_data.c:171
+#: src/gtk/completion_info_data.c:172
 msgid ""
 "<b>sum</b>(<i>x</i>)\n"
 "Integration"
@@ -4560,7 +4575,7 @@ msgstr ""
 "<b>sum</b>(<i>x</i>)\n"
 "積算"
 
-#: src/gtk/completion_info_data.c:172
+#: src/gtk/completion_info_data.c:173
 msgid ""
 "<b>sumsq</b>(<i>a, b, c, ...</i>)\n"
 "square sum of arguments"
@@ -4568,7 +4583,7 @@ msgstr ""
 "<b>sumsq</b>(<i>a, b, c, ...</i>)\n"
 "引数の自乗和"
 
-#: src/gtk/completion_info_data.c:173
+#: src/gtk/completion_info_data.c:174
 msgid ""
 "<b>tan</b>(<i>x</i>)\n"
 "tangent function"
@@ -4576,7 +4591,7 @@ msgstr ""
 "<b>tan</b>(<i>x</i>)\n"
 "タンジェント"
 
-#: src/gtk/completion_info_data.c:174
+#: src/gtk/completion_info_data.c:175
 msgid ""
 "<b>tanh</b>(<i>x</i>)\n"
 "hyperbolic tangent function"
@@ -4584,7 +4599,7 @@ msgstr ""
 "<b>tanh</b>(<i>x</i>)\n"
 "ハイパボリックタンジェント"
 
-#: src/gtk/completion_info_data.c:175
+#: src/gtk/completion_info_data.c:176
 msgid ""
 "<b>text_align</b>(<i>x, y</i>)\n"
 "Set alignment of a text drawing.\n"
@@ -4598,7 +4613,7 @@ msgstr ""
 "す。\n"
 "(0 ≦ <i>x, y</i> ≦ 1)"
 
-#: src/gtk/completion_info_data.c:176
+#: src/gtk/completion_info_data.c:177
 msgid ""
 "<b>text_font</b>(<i>font</i>)\n"
 "Set font setting of drawing texts.\n"
@@ -4610,7 +4625,7 @@ msgstr ""
 "<i>font</i> は 0, 1, 2 がそれぞれ \"Sans-serif\", \"Serif\", \"Monospace\" に"
 "対応する。"
 
-#: src/gtk/completion_info_data.c:177
+#: src/gtk/completion_info_data.c:178
 msgid ""
 "<b>text_obj_get</b>(<i>id, $text</i>)\n"
 "assign text of the the text object which ID is <i>id</i> to the variable "
@@ -4619,7 +4634,7 @@ msgstr ""
 "<b>text_obj_get</b>(<i>id, $text</i>)\n"
 "<i>$text</i> に ID が <i>id</i> の text オブジェクトの文字列を設定する。"
 
-#: src/gtk/completion_info_data.c:178
+#: src/gtk/completion_info_data.c:179
 msgid ""
 "<b>text_obj_set</b>(<i>id, $text</i>)\n"
 "set text of the the text object which ID is <i>id</i> as the variable "
@@ -4628,7 +4643,7 @@ msgstr ""
 "<b>text_obj_set</b>(<i>id, $text</i>)\n"
 "ID が <i>id</i> の text オブジェクトの文字列を <i>$text</i> に設定する。"
 
-#: src/gtk/completion_info_data.c:179
+#: src/gtk/completion_info_data.c:180
 msgid ""
 "<b>text_size</b>(<i>pt, space, script</i>)\n"
 "Set font size and other settings of drawing texts.\n"
@@ -4640,7 +4655,7 @@ msgstr ""
 "<i>pt</i> でフォントサイズを指定できる。\n"
 "続く引数で文字間隔、スクリプトサイズを指定できる。"
 
-#: src/gtk/completion_info_data.c:180
+#: src/gtk/completion_info_data.c:181
 msgid ""
 "<b>text_style</b>(<i>style</i>)\n"
 "Set font style settings of drawing texts.\n"
@@ -4652,7 +4667,7 @@ msgstr ""
 "<i>style</i> は 0, 1, 2, 3 がそれぞれ \"normal\", \"bold\", \"italic\", "
 "\"bold-italic\" に対応する。"
 
-#: src/gtk/completion_info_data.c:181
+#: src/gtk/completion_info_data.c:182
 msgid ""
 "<b>theta</b>(<i>x</i>)\n"
 "staircase function (1 if <i>x</i> &gt;= 0, 0 otherwise)"
@@ -4660,7 +4675,7 @@ msgstr ""
 "<b>theta</b>(<i>x</i>)\n"
 "階段関数(<i>x</i>≧0 のとき 1, それ以外は 0)"
 
-#: src/gtk/completion_info_data.c:182
+#: src/gtk/completion_info_data.c:183
 msgid ""
 "<b>time</b>(<i></i>)\n"
 "returns the time as the number of seconds since the Epoch,\n"
@@ -4669,7 +4684,7 @@ msgstr ""
 "<b>time</b>(<i></i>)\n"
 "紀元 (1970年1月1日00:00:00 UTC) からの経過時間を秒単位で返す。"
 
-#: src/gtk/completion_info_data.c:183
+#: src/gtk/completion_info_data.c:184
 msgid ""
 "<b>times</b>(<i>n, index, ex</i>)\n"
 "Repeat <i>ex</i> <i>n</i> times.\n"
@@ -4679,7 +4694,7 @@ msgstr ""
 "式 <i>ex</i> を <i>n</i> 回評価する。\n"
 "繰り返しのカウンタは、第二引数に指定した変数 (<i>index</i>) で参照できる。"
 
-#: src/gtk/completion_info_data.c:184
+#: src/gtk/completion_info_data.c:185
 msgid ""
 "<b>tn</b>(<i>n, x</i>)\n"
 "Chebyshev polynomials"
@@ -4687,7 +4702,7 @@ msgstr ""
 "<b>tn</b>(<i>n, x</i>)\n"
 "チェビシフ多項式"
 
-#: src/gtk/completion_info_data.c:185
+#: src/gtk/completion_info_data.c:186
 msgid ""
 "<b>unix2mjd</b>(<i>time</i>)\n"
 "Modified Julian Date\n"
@@ -4699,7 +4714,7 @@ msgstr ""
 "(<i>time</i> は 1970年1月1日00:00:00 UTC からの経過秒数、うるう秒は考慮されな"
 "い)"
 
-#: src/gtk/completion_info_data.c:186
+#: src/gtk/completion_info_data.c:187
 msgid ""
 "<b>unless</b>(<i>x, ex1, ex2</i>)\n"
 "evaluate <i>ex2</i> when <i>x</i> != 0, evaluate <i>ex1</i> otherwise"
@@ -4707,7 +4722,7 @@ msgstr ""
 "<b>unless</b>(<i>x, ex1, ex2</i>)\n"
 "<i>x</i> ≠ 0 のとき <i>ex2</i>, <i>x</i> = 0 のとき <i>ex1</i>"
 
-#: src/gtk/completion_info_data.c:187
+#: src/gtk/completion_info_data.c:188
 msgid ""
 "<b>unshift</b>(<i>a, x</i>)\n"
 "adds new element <i>x</i> to the beginning of an array <i>a</i>.\n"
@@ -4717,7 +4732,7 @@ msgstr ""
 "配列 <i>a</i> の先頭に <i>x</i> を挿入する。\n"
 "操作後の配列の要素数を返す。"
 
-#: src/gtk/completion_info_data.c:188
+#: src/gtk/completion_info_data.c:189
 msgid ""
 "<b>xor</b>(<i>x, y</i>)\n"
 "True (= 1) when (<i>x</i> != 0) xor (<i>y</i> != 0)"
@@ -4725,7 +4740,7 @@ msgstr ""
 "<b>xor</b>(<i>x, y</i>)\n"
 "(<i>x</i>≠0) xor (<i>y</i>≠0) のとき真(=1)"
 
-#: src/gtk/completion_info_data.c:189
+#: src/gtk/completion_info_data.c:190
 msgid ""
 "<b>yl</b>(<i>l, x</i>)\n"
 "compute the irregular spherical Bessel function of order |<i>l</i>|, "
@@ -4734,7 +4749,7 @@ msgstr ""
 "<b>yl</b>(<i>l, x</i>)\n"
 "第2種<i>l</i>次球ベッセル関数"
 
-#: src/gtk/completion_info_data.c:190
+#: src/gtk/completion_info_data.c:191
 msgid ""
 "<b>yn</b>(<i>n, x</i>)\n"
 "compute the irregular cylindrical Bessel function of order <i>n</i>, "
@@ -4743,7 +4758,7 @@ msgstr ""
 "<b>yn</b>(<i>n, x</i>)\n"
 "第2種<i>n</i>次ベッセル関数"
 
-#: src/gtk/completion_info_data.c:191
+#: src/gtk/completion_info_data.c:192
 msgid ""
 "<b>ynu</b>(<i>nu, x</i>)\n"
 "compute the irregular cylindrical Bessel function of fractional order |"
@@ -4752,7 +4767,7 @@ msgstr ""
 "<b>ynu</b>(<i>nu, x</i>)\n"
 "第2種<i>nu</i>次ベッセル関数 (<i>nu</i> は正の実数)"
 
-#: src/gtk/completion_info_data.c:192
+#: src/gtk/completion_info_data.c:193
 msgid ""
 "<b>zeta</b>(<i>s</i>)\n"
 "compute the Riemann zeta function zeta(s) for arbitrary <i>s</i>, <i>s</i> !"
@@ -4761,7 +4776,7 @@ msgstr ""
 "<b>zeta</b>(<i>s</i>)\n"
 "リーマンゼータ関数ζ(<i>s</i>)"
 
-#: src/gtk/completion_info_data.c:193
+#: src/gtk/completion_info_data.c:194
 msgid ""
 "<b>zeta_int</b>(<i>n</i>)\n"
 "compute the Riemann zeta function zeta(n) for integer <i>n</i>, <i>n</i> != 1"
@@ -4769,7 +4784,7 @@ msgstr ""
 "<b>zeta_int</b>(<i>n</i>)\n"
 "リーマンゼータ関数ζ(<i>n</i>) (<i>n</i> は整数)"
 
-#: src/gtk/completion_info_data.c:194
+#: src/gtk/completion_info_data.c:195
 msgid ""
 "<b>zetam1</b>(<i>s</i>)\n"
 "compute zeta(<i>s</i>) - 1 for arbitrary <i>s</i>, <i>s</i> != 1"
@@ -4777,7 +4792,7 @@ msgstr ""
 "<b>zetam1</b>(<i>s</i>)\n"
 "リーマンゼータ関数ζ(<i>s</i>) - 1"
 
-#: src/gtk/completion_info_data.c:195
+#: src/gtk/completion_info_data.c:196
 msgid ""
 "<b>zetam1_int</b>(<i>n</i>)\n"
 "compute zeta(<i>n</i>) - 1 for integer <i>n</i>, <i>n</i> != 1"
@@ -4785,7 +4800,7 @@ msgstr ""
 "<b>zetam1_int</b>(<i>n</i>)\n"
 "リーマンゼータ関数ζ(<i>n</i>) - 1 (<i>n</i> は整数)"
 
-#: src/gtk/completion_info_data.c:196
+#: src/gtk/completion_info_data.c:197
 msgid ""
 "<b>zip</b>(<i>a1, a2, item1, item2, ex</i>)\n"
 "Evaluate <i>ex</i> for each element of two arrays <i>a1</i> and <i>a2</i>.\n"
@@ -4797,7 +4812,7 @@ msgstr ""
 "配列の各要素は、第3, 第4引数に指定した変数 (<i>item1, item2</i>) で参照でき"
 "る。"
 
-#: src/gtk/completion_info_data.c:197
+#: src/gtk/completion_info_data.c:198
 msgid ""
 "<b>zip_map</b>(<i>dest, src1, src2, item1, item2, ex</i>)\n"
 "Evaluate <i>ex</i> for each element of two arrays <i>src1</i> and <i>sec2</"
@@ -4812,7 +4827,7 @@ msgstr ""
 "配列の各要素は、第4, 第5引数に指定した変数 (<i>item1, item2</i>) で参照でき"
 "る。"
 
-#: src/gtk/completion_info_data.c:201
+#: src/gtk/completion_info_data.c:202
 msgid ""
 "<b>%D</b>\n"
 "The ID of the instance of the data object"
@@ -4820,7 +4835,7 @@ msgstr ""
 "<b>%D</b>\n"
 "データの番号"
 
-#: src/gtk/completion_info_data.c:202
+#: src/gtk/completion_info_data.c:203
 msgid ""
 "<b>%N</b>\n"
 "The number of instances of data object"
@@ -4828,7 +4843,7 @@ msgstr ""
 "<b>%N</b>\n"
 "データオブジェクトのインスタンス数"
 
-#: src/gtk/completion_info_data.c:203
+#: src/gtk/completion_info_data.c:204
 msgid ""
 "<b>ARC_OBJ</b>\n"
 "The identification number of the arc object"
@@ -4836,7 +4851,7 @@ msgstr ""
 "<b>ARC_OBJ</b>\n"
 "arc オブジェクトのオブジェクト識別番号"
 
-#: src/gtk/completion_info_data.c:204
+#: src/gtk/completion_info_data.c:205
 msgid ""
 "<b>AVX</b>\n"
 "The average of X"
@@ -4844,7 +4859,7 @@ msgstr ""
 "<b>AVX</b>\n"
 "(X) column の生データの平均"
 
-#: src/gtk/completion_info_data.c:205
+#: src/gtk/completion_info_data.c:206
 msgid ""
 "<b>AVY</b>\n"
 "The average of X"
@@ -4852,7 +4867,7 @@ msgstr ""
 "<b>AVY</b>\n"
 "(Y) column の生データの平均"
 
-#: src/gtk/completion_info_data.c:206
+#: src/gtk/completion_info_data.c:207
 msgid ""
 "<b>AXISX</b>\n"
 "The ID of the axis instance specified as X axis"
@@ -4860,7 +4875,7 @@ msgstr ""
 "<b>AXISX</b>\n"
 "「X 軸」に指定された axis オブジェクトの ID"
 
-#: src/gtk/completion_info_data.c:207
+#: src/gtk/completion_info_data.c:208
 msgid ""
 "<b>AXISX_LEN</b>\n"
 "Length of the X axis"
@@ -4868,7 +4883,7 @@ msgstr ""
 "<b>AXISX_LEN</b>\n"
 "「X 軸」の長さ"
 
-#: src/gtk/completion_info_data.c:208
+#: src/gtk/completion_info_data.c:209
 msgid ""
 "<b>AXISX_MAX</b>\n"
 "The maximum value of the X axis"
@@ -4876,7 +4891,7 @@ msgstr ""
 "<b>AXISX_MAX</b>\n"
 "「X 軸」の最大値"
 
-#: src/gtk/completion_info_data.c:209
+#: src/gtk/completion_info_data.c:210
 msgid ""
 "<b>AXISX_MIN</b>\n"
 "The minimum value of the X axis"
@@ -4884,7 +4899,7 @@ msgstr ""
 "<b>AXISX_MIN</b>\n"
 "「X 軸」の最小値"
 
-#: src/gtk/completion_info_data.c:210
+#: src/gtk/completion_info_data.c:211
 msgid ""
 "<b>AXISY</b>\n"
 "The ID of the axis instance specified as Y axis"
@@ -4892,7 +4907,7 @@ msgstr ""
 "<b>AXISY</b>\n"
 "「Y 軸」に指定された axis オブジェクトの ID"
 
-#: src/gtk/completion_info_data.c:211
+#: src/gtk/completion_info_data.c:212
 msgid ""
 "<b>AXISY_LEN</b>\n"
 "Length of the Y axis"
@@ -4900,7 +4915,7 @@ msgstr ""
 "<b>AXISY_LEN</b>\n"
 "「Y 軸」の長さ"
 
-#: src/gtk/completion_info_data.c:212
+#: src/gtk/completion_info_data.c:213
 msgid ""
 "<b>AXISY_MAX</b>\n"
 "The maximum value of the Y axis"
@@ -4908,7 +4923,7 @@ msgstr ""
 "<b>AXISY_MAX</b>\n"
 "「Y 軸」の最大値"
 
-#: src/gtk/completion_info_data.c:213
+#: src/gtk/completion_info_data.c:214
 msgid ""
 "<b>AXISY_MIN</b>\n"
 "The minimum value of the Y axis"
@@ -4916,7 +4931,7 @@ msgstr ""
 "<b>AXISY_MIN</b>\n"
 "「Y 軸」の最小値"
 
-#: src/gtk/completion_info_data.c:214
+#: src/gtk/completion_info_data.c:215
 msgid ""
 "<b>BREAK</b>\n"
 "Missing data (data lines are not combined)"
@@ -4924,7 +4939,7 @@ msgstr ""
 "<b>BREAK</b>\n"
 "欠損データ (データ線は分断)"
 
-#: src/gtk/completion_info_data.c:215
+#: src/gtk/completion_info_data.c:216
 msgid ""
 "<b>COLX</b>\n"
 "The column number specified for X"
@@ -4932,7 +4947,7 @@ msgstr ""
 "<b>COLX</b>\n"
 "「X カラム」に指定された数"
 
-#: src/gtk/completion_info_data.c:216
+#: src/gtk/completion_info_data.c:217
 msgid ""
 "<b>COLY</b>\n"
 "The column number specified for Y"
@@ -4940,7 +4955,7 @@ msgstr ""
 "<b>COLY</b>\n"
 "「Y カラム」に指定された数"
 
-#: src/gtk/completion_info_data.c:217
+#: src/gtk/completion_info_data.c:218
 msgid ""
 "<b>CONT</b>\n"
 "Missing data (data lines are combined)"
@@ -4948,7 +4963,7 @@ msgstr ""
 "<b>CONT</b>\n"
 "欠損データ (データ線は結合)"
 
-#: src/gtk/completion_info_data.c:218
+#: src/gtk/completion_info_data.c:219
 msgid ""
 "<b>DATA_OBJ</b>\n"
 "The identification number of the data object"
@@ -4956,7 +4971,7 @@ msgstr ""
 "<b>DATA_OBJ</b>\n"
 "data オブジェクトのオブジェクト識別番号"
 
-#: src/gtk/completion_info_data.c:219
+#: src/gtk/completion_info_data.c:220
 msgid ""
 "<b>E</b>\n"
 "The base of natural logarithm (Napier's constant)"
@@ -4964,7 +4979,7 @@ msgstr ""
 "<b>E</b>\n"
 "自然対数の底"
 
-#: src/gtk/completion_info_data.c:220
+#: src/gtk/completion_info_data.c:221
 msgid ""
 "<b>EULER</b>\n"
 "Euler's constant"
@@ -4972,7 +4987,7 @@ msgstr ""
 "<b>EULER</b>\n"
 "オイラーの定数"
 
-#: src/gtk/completion_info_data.c:221
+#: src/gtk/completion_info_data.c:222
 msgid ""
 "<b>FALSE</b>\n"
 "the FALSE value (0)"
@@ -4980,7 +4995,7 @@ msgstr ""
 "<b>FALSE</b>\n"
 "偽の値 (0)"
 
-#: src/gtk/completion_info_data.c:222
+#: src/gtk/completion_info_data.c:223
 msgid ""
 "<b>FILE_OBJ</b>\n"
 "The identification number of the file object"
@@ -4988,7 +5003,7 @@ msgstr ""
 "<b>FILE_OBJ</b>\n"
 "file オブジェクトのオブジェクト識別番号"
 
-#: src/gtk/completion_info_data.c:223
+#: src/gtk/completion_info_data.c:224
 msgid ""
 "<b>FILL_RULE_EVEN_ODD</b>\n"
 "Defined for the function <b>draw_polygon</b>().\n"
@@ -4998,7 +5013,7 @@ msgstr ""
 "ポリゴンを偶奇則で塗りつぶす。\n"
 "<b>draw_polygon</b>() 関数で利用する。"
 
-#: src/gtk/completion_info_data.c:224
+#: src/gtk/completion_info_data.c:225
 msgid ""
 "<b>FILL_RULE_NONE</b>\n"
 "Defined for the function <b>draw_polygon</b>().\n"
@@ -5008,7 +5023,7 @@ msgstr ""
 "ポリゴンを塗りつぶさない。\n"
 "<b>draw_polygon</b>() 関数で利用する。"
 
-#: src/gtk/completion_info_data.c:225
+#: src/gtk/completion_info_data.c:226
 msgid ""
 "<b>FILL_RULE_WINDING</b>\n"
 "Defined for the function <b>draw_polygon</b>().\n"
@@ -5018,7 +5033,7 @@ msgstr ""
 "ポリゴンをワインディング則で塗りつぶす。\n"
 "<b>draw_polygon</b>() 関数で利用する。"
 
-#: src/gtk/completion_info_data.c:226
+#: src/gtk/completion_info_data.c:227
 msgid ""
 "<b>FIRST</b>\n"
 "When conversion is performed twice with one line of data such as diagonal or "
@@ -5031,7 +5046,7 @@ msgstr ""
 "1回目の呼出しで真(=1)、\n"
 "2回目の呼出しで偽(=0)。"
 
-#: src/gtk/completion_info_data.c:227
+#: src/gtk/completion_info_data.c:228
 msgid ""
 "<b>FLINE</b>\n"
 "Number of lines specified as \"Final line\""
@@ -5039,7 +5054,7 @@ msgstr ""
 "<b>FLINE</b>\n"
 "「最終行」に指定された行数"
 
-#: src/gtk/completion_info_data.c:228
+#: src/gtk/completion_info_data.c:229
 msgid ""
 "<b>HSKIP</b>\n"
 "Number of lines specified as \"Head skip\""
@@ -5047,7 +5062,7 @@ msgstr ""
 "<b>HSKIP</b>\n"
 "「先頭スキップ行」に指定された行数"
 
-#: src/gtk/completion_info_data.c:229
+#: src/gtk/completion_info_data.c:230
 msgid ""
 "<b>MARK_OBJ</b>\n"
 "The identification number of the mark object"
@@ -5055,7 +5070,7 @@ msgstr ""
 "<b>MARK_OBJ</b>\n"
 "mark オブジェクトのオブジェクト識別番号"
 
-#: src/gtk/completion_info_data.c:230
+#: src/gtk/completion_info_data.c:231
 msgid ""
 "<b>MASK</b>\n"
 "Number of lines set for mask"
@@ -5063,7 +5078,7 @@ msgstr ""
 "<b>MASK</b>\n"
 "「マスク」に設定された行数"
 
-#: src/gtk/completion_info_data.c:231
+#: src/gtk/completion_info_data.c:232
 msgid ""
 "<b>MAXX</b>\n"
 "The maximum value of X"
@@ -5071,7 +5086,7 @@ msgstr ""
 "<b>MAXX</b>\n"
 "(X) column の生データの最大値"
 
-#: src/gtk/completion_info_data.c:232
+#: src/gtk/completion_info_data.c:233
 msgid ""
 "<b>MAXY</b>\n"
 "The maximum value of Y"
@@ -5079,7 +5094,7 @@ msgstr ""
 "<b>MAXY</b>\n"
 "(Y) column の生データの最大値"
 
-#: src/gtk/completion_info_data.c:233
+#: src/gtk/completion_info_data.c:234
 msgid ""
 "<b>MINX</b>\n"
 "The minimum value of X"
@@ -5087,7 +5102,7 @@ msgstr ""
 "<b>MINX</b>\n"
 "(X) column の生データの最小値"
 
-#: src/gtk/completion_info_data.c:234
+#: src/gtk/completion_info_data.c:235
 msgid ""
 "<b>MINY</b>\n"
 "The minimum value of Y"
@@ -5095,7 +5110,7 @@ msgstr ""
 "<b>MINY</b>\n"
 "(Y) column の生データの最小値"
 
-#: src/gtk/completion_info_data.c:235
+#: src/gtk/completion_info_data.c:236
 msgid ""
 "<b>MOVE</b>\n"
 "Number of lines set for move"
@@ -5103,7 +5118,7 @@ msgstr ""
 "<b>MOVE</b>\n"
 "「移動」に設定された行数"
 
-#: src/gtk/completion_info_data.c:236
+#: src/gtk/completion_info_data.c:237
 msgid ""
 "<b>NAN</b>\n"
 "Missing data with error indication"
@@ -5111,7 +5126,7 @@ msgstr ""
 "<b>NAN</b>\n"
 "欠損データ (エラー表示) "
 
-#: src/gtk/completion_info_data.c:237
+#: src/gtk/completion_info_data.c:238
 msgid ""
 "<b>NUM</b>\n"
 "The number of the data"
@@ -5119,7 +5134,7 @@ msgstr ""
 "<b>NUM</b>\n"
 "データの個数"
 
-#: src/gtk/completion_info_data.c:238
+#: src/gtk/completion_info_data.c:239
 msgid ""
 "<b>PATH_OBJ</b>\n"
 "The identification number of the path object"
@@ -5127,7 +5142,7 @@ msgstr ""
 "<b>PATH_OBJ</b>\n"
 "path オブジェクトのオブジェクト識別番号"
 
-#: src/gtk/completion_info_data.c:239
+#: src/gtk/completion_info_data.c:240
 msgid ""
 "<b>PI</b>\n"
 "Pi"
@@ -5135,7 +5150,7 @@ msgstr ""
 "<b>PI</b>\n"
 "円周率"
 
-#: src/gtk/completion_info_data.c:240
+#: src/gtk/completion_info_data.c:241
 msgid ""
 "<b>RECT_OBJ</b>\n"
 "The identification number of the rectangle object"
@@ -5143,7 +5158,7 @@ msgstr ""
 "<b>RECT_OBJ</b>\n"
 "rectangle オブジェクトのオブジェクト識別番号"
 
-#: src/gtk/completion_info_data.c:241
+#: src/gtk/completion_info_data.c:242
 msgid ""
 "<b>RSTEP</b>\n"
 "Number of lines specified as \"Read step\""
@@ -5151,13 +5166,13 @@ msgstr ""
 "<b>RSTEP</b>\n"
 "「読込ステップ行」に指定された行数"
 
-#: src/gtk/completion_info_data.c:242
+#: src/gtk/completion_info_data.c:243
 msgid ""
 "<b>SHEET</b>\n"
 "Sheet number"
 msgstr "シート番号"
 
-#: src/gtk/completion_info_data.c:243
+#: src/gtk/completion_info_data.c:244
 msgid ""
 "<b>SHEET_COLS</b>\n"
 "Number of columns in the sheet"
@@ -5165,7 +5180,7 @@ msgstr ""
 "<b>SHEET_COLS</b>\n"
 "シートの列数（カラム数）"
 
-#: src/gtk/completion_info_data.c:244
+#: src/gtk/completion_info_data.c:245
 msgid ""
 "<b>SHEET_ROWS</b>\n"
 "Number of rows in the sheet"
@@ -5173,7 +5188,7 @@ msgstr ""
 "<b>SHEET_ROWS</b>\n"
 "シートの行数"
 
-#: src/gtk/completion_info_data.c:245
+#: src/gtk/completion_info_data.c:246
 msgid ""
 "<b>STDEVPX</b>\n"
 "The standard deviation of X"
@@ -5181,7 +5196,7 @@ msgstr ""
 "<b>STDEVPX</b>\n"
 "(X) column の生データの標準偏差"
 
-#: src/gtk/completion_info_data.c:246
+#: src/gtk/completion_info_data.c:247
 msgid ""
 "<b>STDEVPY</b>\n"
 "The standard deviation of Y"
@@ -5189,7 +5204,7 @@ msgstr ""
 "<b>STDEVPY</b>\n"
 "(Y) column の生データの標準偏差"
 
-#: src/gtk/completion_info_data.c:247
+#: src/gtk/completion_info_data.c:248
 msgid ""
 "<b>STDEVX</b>\n"
 "The corrected sample standard deviation of X"
@@ -5197,7 +5212,7 @@ msgstr ""
 "<b>STDEVX</b>\n"
 "(X) column の生データの不偏標準偏差"
 
-#: src/gtk/completion_info_data.c:248
+#: src/gtk/completion_info_data.c:249
 msgid ""
 "<b>STDEVY</b>\n"
 "The corrected sample standard deviation of Y"
@@ -5205,7 +5220,7 @@ msgstr ""
 "<b>STDEVY</b>\n"
 "(Y) column の生データの不偏標準偏差"
 
-#: src/gtk/completion_info_data.c:249
+#: src/gtk/completion_info_data.c:250
 msgid ""
 "<b>SUMX</b>\n"
 "Sum of X"
@@ -5213,7 +5228,7 @@ msgstr ""
 "<b>SUMX</b>\n"
 "(X) column の生データの和"
 
-#: src/gtk/completion_info_data.c:250
+#: src/gtk/completion_info_data.c:251
 msgid ""
 "<b>SUMXX</b>\n"
 "Square sum of X"
@@ -5221,7 +5236,7 @@ msgstr ""
 "<b>SUMXX</b>\n"
 "(X) column の生データの二乗和"
 
-#: src/gtk/completion_info_data.c:251
+#: src/gtk/completion_info_data.c:252
 msgid ""
 "<b>SUMXY</b>\n"
 "Product sum of X and Y"
@@ -5229,7 +5244,7 @@ msgstr ""
 "<b>SUMXY</b>\n"
 "(X) column, (Y) column の生データの積和"
 
-#: src/gtk/completion_info_data.c:252
+#: src/gtk/completion_info_data.c:253
 msgid ""
 "<b>SUMY</b>\n"
 "Sum of Y"
@@ -5237,7 +5252,7 @@ msgstr ""
 "<b>SUMY</b>\n"
 "(Y) column の生データの和"
 
-#: src/gtk/completion_info_data.c:253
+#: src/gtk/completion_info_data.c:254
 msgid ""
 "<b>SUMYY</b>\n"
 "Square sum of Y"
@@ -5245,7 +5260,7 @@ msgstr ""
 "<b>SUMYY</b>\n"
 "(Y) column の生データの二乗和"
 
-#: src/gtk/completion_info_data.c:254
+#: src/gtk/completion_info_data.c:255
 msgid ""
 "<b>TEXT_OBJ</b>\n"
 "The identification number of the text object"
@@ -5253,7 +5268,7 @@ msgstr ""
 "<b>TEXT_OBJ</b>\n"
 "text オブジェクトのオブジェクト識別番号"
 
-#: src/gtk/completion_info_data.c:255
+#: src/gtk/completion_info_data.c:256
 msgid ""
 "<b>TRUE</b>\n"
 "the TRUE value (1)"
@@ -5261,7 +5276,7 @@ msgstr ""
 "<b>TRUE</b>\n"
 "代表的な真の値 (1)"
 
-#: src/gtk/completion_info_data.c:256
+#: src/gtk/completion_info_data.c:257
 msgid ""
 "<b>UNDEF</b>\n"
 "Missing data without error indication"
