@@ -1270,11 +1270,8 @@ gettok(char **s,int *len,struct quote *quote,int *cend)
   }
 
   if (quote->paren.depth) {
-    modifier_end = find_matching_parenthesis_full(po, &quote->paren);
-    i += modifier_end;
-    if (quote->paren.depth == 0) {
-      i++;
-    }
+    modifier_end = find_matching_parenthesis_full(po + i, &quote->paren);
+    i += modifier_end + ((quote->paren.depth) ? 0 : 1);
   }
   for (;(po[i]!='\0') &&
        (check_quote_or_escape(quote) || (strchr(";&|<> \t()",po[i])==NULL));
@@ -1301,9 +1298,7 @@ gettok(char **s,int *len,struct quote *quote,int *cend)
     if (quote->quote != '\'' && po[i] == '$' && po[i+1] == '(') {
       quote->paren.depth++;
       modifier_end = find_matching_parenthesis_full(po + i + 2, &quote->paren);
-      if (modifier_end >= 0) {
-	i += modifier_end + 2;
-      }
+      i += modifier_end + ((quote->paren.depth) ? 1 : 2);
     }
   }
 
