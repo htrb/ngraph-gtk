@@ -1932,12 +1932,7 @@ expand_dollar_paren (struct nshell *nshell, struct expand_context *cx, const cha
   return 1;
 }
 
-static char *
-g_string_get_string(GString *s)
-{
-  if (s == NULL) return NULL;
-  return s->str;
-}
+#define g_string_get_string(s) ((s) ? (s)->str : NULL)
 
 static int
 expand_bquote (struct nshell *nshell, struct expand_context *cx, int ch)
