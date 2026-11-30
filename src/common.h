@@ -7,6 +7,7 @@
 
 #ifdef HAVE_GETTEXT
 
+#include <locale.h>
 #define DEFAULT_TEXT_DOMAIN PACKAGE
 #include "gettext.h"
 #define _(String)   gettext(String)
