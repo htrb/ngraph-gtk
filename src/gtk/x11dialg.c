@@ -1123,6 +1123,7 @@ set_entry_from_obj_point(GtkEntry *entry, struct objlist *Obj, int Id, char *fie
   for (i = 0; i < n / 2; i++) {
     int l;
     l = snprintf(buf, sizeof(buf), "%.2f %.2f ", points[i * 2] / 100.0, points[i * 2 + 1] / 100.0);
+    l = LIMIT_LENGTH(buf, l);
     gtk_entry_buffer_insert_text(t_buf, pos, buf, l);
     pos += l;
   }
