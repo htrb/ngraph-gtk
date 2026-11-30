@@ -2800,6 +2800,14 @@ checkcmd_read_heredoc_fast(struct nshell *nshell, int sout, const char *eof, int
 }
 
 static int
+check_escaped_linefeed(GString *s)
+{
+  int i, n = 0;
+  for (i = s->len - 1; i >= 0 && s->str[i] == '\\'; i--, n++);
+  return (n % 2);
+}
+
+static int
 checkcmd_read_heredoc_interactive(struct nshell *nshell, int sout, const char *eof, int ignore_indent)
 {
   int ch;
@@ -2828,7 +2836,13 @@ checkcmd_read_heredoc_interactive(struct nshell *nshell, int sout, const char *e
 	  else printfconsole("%c",(char )0x07);
 	} else break;
       } else {
-	if (ch=='\n') ch='\0';
+	if (ch=='\n') {
+	  if (check_escaped_linefeed(s)) {
+	    g_string_truncate(s, s->len - 1);
+	    continue;
+	  }
+	  ch='\0';
+	}
 	if (remove_tab && ch == '\t') continue;
 	remove_tab = FALSE;
 	if (ch) g_string_append_c(s, ch);
