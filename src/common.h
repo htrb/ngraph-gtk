@@ -61,6 +61,8 @@
 
 #define MARK_TYPE_NUM 90
 
+#define LIMIT_LENGTH(buf, len) (((len) > ((int)sizeof(buf)) - 1 ? ((int)sizeof(buf)) - 1 : (len)))
+
 int printfconsole(const char *fmt,...);
 int putconsole(const char *s);
 int printfconsole(const char *fmt,...);
