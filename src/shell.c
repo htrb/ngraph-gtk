@@ -4256,10 +4256,148 @@ cmdrun_command(struct nshell *nshell, struct cmdexec_fd *cmdfd, struct cmdexec_p
 }
 
 static int
+find_matching_char(const char *po, char rp)
+{
+  return find_matching_delimiter(po, '\0', rp, NULL);
+}
+
+static int
+heredocs_expand_token(struct nshell *nshell, char *src, size_t *pos, int type, GString *out)
+{
+  size_t i = *pos;
+  int quote = '\0';
+  int bquote = '\0';
+  int end, ch, ofst;
+  char *exp;
+
+  switch (type) {
+  case '(':
+    ofst = 2;
+    end = find_matching_parenthesis(src + i + ofst);
+    break;
+  case '{':
+    ofst = 2;
+    end = find_matching_brace(src + i + ofst);
+    break;
+  default:
+    ofst = 1;
+    end = find_matching_char(src + i + ofst, type);
+    break;
+  }
+  if (end < 0) {
+    sherror(ERRBADSUB);
+    return -1;
+  }
+  ch = src[i + end + ofst + 1];
+  src[i + end + ofst + 1] = '\0';
+  exp = expand(nshell, src + i, &quote, &bquote, FALSE);
+  src[i + end + ofst + 1] = ch;
+  if (exp == NULL) return -1;
+  g_string_append(out, exp);
+  g_free(exp);
+  *pos = i + end + ofst;
+  return 0;
+}
+
+static int
+heredocs_expand_var(struct nshell *nshell, char *src, size_t *pos, GString *out)
+{
+  size_t i = *pos;
+  int quote = '\0';
+  int bquote = '\0';
+  size_t start = i;
+  size_t j = i + 1;
+  if (strchr("#?$!*@", src[j]) != NULL || isdigit((unsigned char)src[j])) {
+    j++;
+  } else if (isalpha((unsigned char)src[j]) || src[j] == '_') {
+    while (src[j] != '\0' && (isalnum((unsigned char)src[j]) || src[j] == '_')) {
+      j++;
+    }
+  } else {
+    /* 変数名として続かない単なる '$' */
+    g_string_append_c(out, '$');
+    *pos = i;
+    return 0;
+  }
+
+  char ch = src[j];
+  src[j] = '\0';
+  char *exp = expand(nshell, src + start, &quote, &bquote, FALSE);
+  src[j] = ch;
+  if (exp == NULL) return -1;
+  g_string_append(out, exp);
+  g_free(exp);
+  *pos = j - 1;
+  return 0;
+}
+
+static int
+heredoc_append_expanded_dollar(struct nshell *nshell, char *src, size_t *pos, GString *out)
+{
+  size_t i = *pos;
+
+  /* $((...)) $(...) ${...} */
+  if (src[i] == '$' && (src[i + 1] == '(' || src[i + 1] == '{')) {
+    return heredocs_expand_token(nshell, src, pos, src[i + 1], out);
+  }
+
+  /* $VAR や $? / $# / $$ / $1 など */
+  if (src[i] == '$' && src[i + 1] != '\0') {
+    return heredocs_expand_var(nshell, src, pos, out);
+  }
+
+  g_string_append_c(out, src[i]);
+  return 0;
+}
+
+static int
+expand_heredoc_line(struct nshell *nshell, char *line, GString *out)
+{
+  for (size_t i = 0; line[i] != '\0'; i++) {
+    if (line[i] == '\\') {
+      char next = line[i + 1];
+      if (next == '\0') {
+        g_string_append_c(out, '\\');
+        break;
+      }
+      if (next == '$' || next == '`' || next == '\\') {
+        /* エスケープされた $, `, \ はリテラル出力し、次の文字は展開しない */
+        g_string_append_c(out, next);
+        i++;
+        continue;
+      }
+      /* その他の文字の前の '\' はそのまま残す */
+      g_string_append_c(out, '\\');
+      continue;
+    }
+
+    if (line[i] == '`') {
+      /* バッククォート置換 */
+      int ret = heredocs_expand_token(nshell, line, &i, line[i], out);
+      if (ret < 0) {
+        return -1;
+      }
+      continue;
+    }
+
+    if (line[i] == '$') {
+      if (heredoc_append_expanded_dollar(nshell, line, &i, out) < 0) {
+        return -1;
+      }
+      continue;
+    }
+
+    g_string_append_c(out, line[i]);
+  }
+
+  return 0;
+}
+
+static int
 cmdrun_prepare_pipe(struct nshell *nshell, struct cmdexec_fd *cmdfd, const struct cmdexec_pipe *pipe, int quoted)
 {
-  char ch, *s;
-  GString *gs;
+  char ch;
+  GString *gs, *s;
 
   if (pipe->istdin==PPSI1) {
     cmdfd->sin=nopen(cmdfd->fstdin,O_RDONLY,NFMODE);
@@ -4279,7 +4417,9 @@ cmdrun_prepare_pipe(struct nshell *nshell, struct cmdexec_fd *cmdfd, const struc
   }
 
   gs = g_string_new(NULL);
+  s = g_string_new(NULL);
   do {
+    int ret;
     g_string_truncate(gs, 0);
     do {
       char buf[2];
@@ -4291,29 +4431,29 @@ cmdrun_prepare_pipe(struct nshell *nshell, struct cmdexec_fd *cmdfd, const struc
 	g_string_append_c(gs, ch);
       }
     } while (ch!='\0');
-    int quote, bquote;
-    quote=bquote='\0';
-    s=expand(nshell,gs->str,&quote,&bquote,FALSE);
+    ret = expand_heredoc_line(nshell, gs->str, s);
     g_string_truncate(gs, 0);
-    if (s==NULL) {
+    if (ret < 0) {
       nclose(cmdfd->sin);
       nclose(fd);
       g_string_free(gs, TRUE);
+      g_string_free(s, TRUE);
       return -1;
     }
-    wordunsplit(s);
-    int len=strlen(s);
+    wordunsplit(s->str);
+    int len=strlen(s->str);
     if (ch!=EOF) {
-      s[len]='\n';
+      s->str[len] = '\n';
       len++;
     }
-    nwrite(fd,s,len);
-    g_free(s);
+    nwrite(fd,s->str,len);
+    g_string_truncate(s, 0);
   } while (ch!=EOF);
   nclose(cmdfd->sin);
   nclose(fd);
   cmdfd->sin=nopen(cmdfd->tmpfil2,O_RDONLY,NFMODE);
   g_string_free(gs, TRUE);
+  g_string_free(s, TRUE);
 
   return 0;
 }
