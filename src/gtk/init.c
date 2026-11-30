@@ -237,9 +237,9 @@ printfconsole(const char *fmt, ...)
   va_list ap;
 
   va_start(ap, fmt);
-  len = vsnprintf(buf, sizeof(buf),  fmt, ap);
+  len = vsnprintf(buf, sizeof(buf), fmt, ap);
   va_end(ap);
-  if (write(consolefdout, buf, len) < 0)
+  if (write(consolefdout, buf, LIMIT_LENGTH(buf, len)) < 0)
     return 0;
 
   return len;
