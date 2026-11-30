@@ -1160,6 +1160,7 @@ SaveDrawrable(const char *name, int storedata, int storemerge, int save_decimals
     len = snprintf(comment, sizeof(comment),
 		   "#!ngraph\n#%%creator: %s \n#%%version: %s\n",
 		   sysname, ver);
+    len = LIMIT_LENGTH(comment, len);
     if (nwrite(hFile, comment, len) != len)
       error = TRUE;
 
