@@ -1646,8 +1646,10 @@ unquotation(char *s,int *quoted)
       snew[j++]=po[i];
     } else if (po[i]=='\\') {
       if (!quote
-      || ((quote=='"') && (strchr("\"\\'$",po[i+1])!=NULL))) escape=TRUE;
-      else snew[j++]=po[i];
+	  || ((quote=='"') && (strchr("\"\\'$",po[i+1])!=NULL))) {
+	escape=TRUE;
+	*quoted=TRUE;		/* for Backslash-escaped here-document delimiter */
+      } else snew[j++]=po[i];
     } else if (po[i]==(char )0x02) escape=TRUE;
     else if (po[i]==(char )0x01) snew[j++]=' ';
     else if ((quote=='"') || (quote=='\'')) {
