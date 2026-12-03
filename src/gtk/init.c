@@ -72,6 +72,7 @@ static char *systemname, *locale;
 static int consolefdout, consolefdin, ConsoleAc = FALSE;
 static int consolecol = 80, consolerow = 25;
 static int Initialized = FALSE;
+static int IsUTF8 = TRUE;
 static GThread *MainThread;
 
 void *addobjectroot(void);
@@ -915,6 +916,12 @@ osx_open_file(GApplication *app, GFile **files, gint n_files, const gchar *hint,
 #endif
 
 int
+is_utf8_chareset(void)
+{
+  return IsUTF8;
+}
+
+int
 n_initialize(int *argc, char ***argv)
 {
   char *homedir, *datadir, *docdir, *libdir, *plugindir, *confdir;
@@ -932,6 +939,7 @@ n_initialize(int *argc, char ***argv)
     return 0;
   }
 
+  IsUTF8 = g_get_charset(NULL);
   MainThread = g_thread_self();
 
 #if EOF == -1

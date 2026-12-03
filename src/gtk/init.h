@@ -24,6 +24,7 @@ void n_finalize(void);
 void n_application_ready(void);
 GtkApplication *n_get_gtk_application(void);
 int is_main_thread(void);
+int is_utf8_chareset(void);
 
 GMainLoop *main_loop(void);
 int main_loop_is_running(void);
