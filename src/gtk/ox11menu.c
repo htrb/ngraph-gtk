@@ -1212,6 +1212,23 @@ mgtkputstdout(const char *s)
   return r;
 }
 
+static int
+trim_utf8_str(int len, size_t size, char *buf)
+{
+  size_t n;
+  if (size == 0) return -1;
+  n = size - 1;
+
+  if (len < 0) return -1;
+  if ((size_t) len <= n) return 0;
+  if (n == 0) return -1;
+  if (! is_utf8_chareset()) return 0;
+
+  size_t end = trim_incomplete_utf8_tail((const unsigned char *) buf, n);
+  buf[end] = '\0';
+  return 0;
+}
+
 int
 mgtkprintfstderr(const char *fmt, ...)
 {
