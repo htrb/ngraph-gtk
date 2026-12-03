@@ -234,14 +234,32 @@ int
 printfconsole(const char *fmt, ...)
 {
   int len;
+  size_t safe_len;
   char buf[1024];
   va_list ap;
 
   va_start(ap, fmt);
   len = vsnprintf(buf, sizeof(buf), fmt, ap);
   va_end(ap);
-  if (write(consolefdout, buf, LIMIT_LENGTH(buf, len)) < 0)
+
+  if (len < 0) {
     return 0;
+  }
+
+  int limited = LIMIT_LENGTH(buf, len);
+  if (limited <= 0) {
+    return 0;
+  }
+
+  if (is_utf8_chareset()) {
+    safe_len = trim_incomplete_utf8_tail((unsigned char *) buf, limited);
+  } else {
+    safe_len = limited;
+  }
+
+  if (safe_len > 0 && write(consolefdout, buf, safe_len) < 0) {
+    return 0;
+  }
 
   return len;
 }
