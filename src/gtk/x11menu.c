@@ -222,7 +222,6 @@ struct ToolItem {
     TOOL_TYPE_RECENT_DATA,
     TOOL_TYPE_SEPARATOR,
   } type;
-  const char *label;
   const char *tip;
   const char *caption;
   const char *icon;
@@ -238,7 +237,6 @@ static struct ToolItem PointerToolbar[] = {
   {
     TOOL_TYPE_RADIO,
     N_("Point"),
-    N_("Pointer"),
     N_("Legend and Axis Pointer (+SHIFT: Multi select / +CONTROL: Horizontal/Vertical +SHIFT: Fine)"),
     NGRAPH_POINT_ICON,
     G_CALLBACK(CmViewerButtonArm),
@@ -248,7 +246,6 @@ static struct ToolItem PointerToolbar[] = {
   {
     TOOL_TYPE_RADIO,
     N_("Legend"),
-    N_("Legend Pointer"),
     N_("Legend Pointer (+SHIFT: Multi select / +CONTROL: Horizontal/Vertical +SHIFT: Fine)"),
     NGRAPH_LEGENDPOINT_ICON,
     G_CALLBACK(CmViewerButtonArm),
@@ -258,7 +255,6 @@ static struct ToolItem PointerToolbar[] = {
   {
     TOOL_TYPE_RADIO,
     N_("Axis"),
-    N_("Axis Pointer"),
     N_("Axis Pointer (+SHIFT: Multi select / +CONTROL: Horizontal/Vertical +SHIFT: Fine)"),
     NGRAPH_AXISPOINT_ICON,
     G_CALLBACK(CmViewerButtonArm),
@@ -268,7 +264,6 @@ static struct ToolItem PointerToolbar[] = {
   {
     TOOL_TYPE_RADIO,
     N_("Data"),
-    N_("Data Pointer"),
     N_("Data Pointer"),
     NGRAPH_DATAPOINT_ICON,
     G_CALLBACK(CmViewerButtonArm),
@@ -281,7 +276,6 @@ static struct ToolItem PointerToolbar[] = {
   {
     TOOL_TYPE_RADIO,
     N_("Path"),
-    N_("Path"),
     N_("New Legend Path (+SHIFT: Fine +CONTROL: snap angle)"),
     NGRAPH_LINE_ICON,
     G_CALLBACK(CmViewerButtonArm),
@@ -289,7 +283,6 @@ static struct ToolItem PointerToolbar[] = {
   },
   {
     TOOL_TYPE_RADIO,
-    N_("Rectangle"),
     N_("Rectangle"),
     N_("New Legend Rectangle (+SHIFT: Fine +CONTROL: square integer ratio rectangle)"),
     NGRAPH_RECT_ICON,
@@ -299,7 +292,6 @@ static struct ToolItem PointerToolbar[] = {
   {
     TOOL_TYPE_RADIO,
     N_("Arc"),
-    N_("Arc"),
     N_("New Legend Arc (+SHIFT: Fine +CONTROL: circle or integer ratio ellipse)"),
     NGRAPH_ARC_ICON,
     G_CALLBACK(CmViewerButtonArm),
@@ -307,7 +299,6 @@ static struct ToolItem PointerToolbar[] = {
   },
   {
     TOOL_TYPE_RADIO,
-    N_("Mark"),
     N_("Mark"),
     N_("New Legend Mark (+SHIFT: Fine)"),
     NGRAPH_MARK_ICON,
@@ -317,7 +308,6 @@ static struct ToolItem PointerToolbar[] = {
   {
     TOOL_TYPE_RADIO,
     N_("Text"),
-    N_("Text"),
     N_("New Legend Text (+SHIFT: Fine)"),
     NGRAPH_TEXT_ICON,
     G_CALLBACK(CmViewerButtonArm),
@@ -326,7 +316,6 @@ static struct ToolItem PointerToolbar[] = {
   {
     TOOL_TYPE_RADIO,
     N_("Gauss"),
-    N_("Gaussian"),
     N_("New Legend Gaussian (+SHIFT: Fine +CONTROL: integer ratio)"),
     NGRAPH_GAUSS_ICON,
     G_CALLBACK(CmViewerButtonArm),
@@ -338,7 +327,6 @@ static struct ToolItem PointerToolbar[] = {
   {
     TOOL_TYPE_RADIO,
     N_("Frame axis"),
-    N_("Frame Graph"),
     N_("New Frame Graph (+SHIFT: Fine +CONTROL: integer ratio)"),
     NGRAPH_FRAME_ICON,
     G_CALLBACK(CmViewerButtonArm),
@@ -347,7 +335,6 @@ static struct ToolItem PointerToolbar[] = {
   {
     TOOL_TYPE_RADIO,
     N_("Section axis"),
-    N_("Section Graph"),
     N_("New Section Graph (+SHIFT: Fine +CONTROL: integer ratio)"),
     NGRAPH_SECTION_ICON,
     G_CALLBACK(CmViewerButtonArm),
@@ -356,7 +343,6 @@ static struct ToolItem PointerToolbar[] = {
   {
     TOOL_TYPE_RADIO,
     N_("Cross axis"),
-    N_("Cross Graph"),
     N_("New Cross Graph (+SHIFT: Fine +CONTROL: integer ratio)"),
     NGRAPH_CROSS_ICON,
     G_CALLBACK(CmViewerButtonArm),
@@ -365,7 +351,6 @@ static struct ToolItem PointerToolbar[] = {
   {
     TOOL_TYPE_RADIO,
     N_("Single axis"),
-    N_("Single Axis"),
     N_("New Single Axis (+SHIFT: Fine +CONTROL: snap angle)"),
     NGRAPH_SINGLE_ICON,
     G_CALLBACK(CmViewerButtonArm),
@@ -377,7 +362,6 @@ static struct ToolItem PointerToolbar[] = {
   {
     TOOL_TYPE_RADIO,
     N_("Trimming"),
-    N_("Axis Trimming"),
     N_("Axis Trimming (+SHIFT: Fine)"),
     NGRAPH_TRIMMING_ICON,
     G_CALLBACK(CmViewerButtonArm),
@@ -386,7 +370,6 @@ static struct ToolItem PointerToolbar[] = {
   {
     TOOL_TYPE_RADIO,
     N_("Evaluate"),
-    N_("Evaluate Data"),
     N_("Evaluate Data Point"),
     NGRAPH_EVAL_ICON,
     G_CALLBACK(CmViewerButtonArm),
@@ -395,7 +378,6 @@ static struct ToolItem PointerToolbar[] = {
   {
     TOOL_TYPE_RADIO,
     N_("Zoom"),
-    N_("Viewer Zoom"),
     N_("Viewer Zoom-In (+CONTROL: Zoom-Out +SHIFT: Centering)"),
     NGRAPH_ZOOM_ICON,
     G_CALLBACK(CmViewerButtonArm),
@@ -407,7 +389,6 @@ static struct ToolItem CommandToolbar[] = {
   {
     TOOL_TYPE_RECENT_DATA,
     N_("_Add"),
-    N_("Add Data"),
     N_("Add Data file"),
     "text-x-generic-symbolic",
     NULL,
@@ -422,7 +403,6 @@ static struct ToolItem CommandToolbar[] = {
   {
     TOOL_TYPE_RECENT_GRAPH,
     N_("_Load graph"),
-    N_("Load NGP"),
     N_("Load NGP file"),
     "document-open-symbolic",
     NULL,
@@ -433,7 +413,6 @@ static struct ToolItem CommandToolbar[] = {
   {
     TOOL_TYPE_SAVE,
     N_("_Save"),
-    N_("Save NGP"),
     N_("Save NGP file"),
     "document-save-symbolic",
     NULL,
@@ -449,7 +428,6 @@ static struct ToolItem CommandToolbar[] = {
     TOOL_TYPE_NORMAL,
     N_("Scale _Clear"),
     N_("Clear Scale"),
-    N_("Clear Scale"),
     NGRAPH_SCALE_ICON,
     NULL,
     0,
@@ -459,7 +437,6 @@ static struct ToolItem CommandToolbar[] = {
   {
     TOOL_TYPE_DRAW,
     N_("_Draw"),
-    N_("Draw"),
     N_("Draw on Viewer Window"),
     "ngraph_draw-symbolic",
     NULL,
@@ -470,7 +447,6 @@ static struct ToolItem CommandToolbar[] = {
   {
     TOOL_TYPE_NORMAL,
     N_("_Print"),
-    N_("Print"),
     N_("Print"),
     "document-print-symbolic",
     NULL,
@@ -485,7 +461,6 @@ static struct ToolItem CommandToolbar[] = {
   {
     TOOL_TYPE_NORMAL,
     N_("_Math Transformation"),
-    N_("Math Transformation"),
     N_("Set Math Transformation"),
     "accessories-calculator-symbolic",
     NULL,
@@ -496,7 +471,6 @@ static struct ToolItem CommandToolbar[] = {
   {
     TOOL_TYPE_NORMAL,
     N_("Scale _Undo"),
-    N_("Scale Undo"),
     N_("Undo Scale Settings"),
     "edit-undo-symbolic",
     NULL,
