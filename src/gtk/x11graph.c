@@ -1401,6 +1401,7 @@ CmHelpAbout(void)
   char *web, *copyright;
   GdkTexture *logo;
   char *lib_version, *compiler, *str, *lib, *home;
+  const char *charset;
 
   if (Menulock || Globallock)
     return;
@@ -1414,11 +1415,14 @@ CmHelpAbout(void)
   getobj(obj, "lib_dir", 0, 0, NULL, &lib);
   getobj(obj, "home_dir", 0, 0, NULL, &home);
 
+  g_get_charset (&charset);
+
   logo = gdk_texture_new_from_resource(NGRAPH_ICON128_FILE);
 
   getobj(Menulocal.obj, "lib_version", 0, 0, NULL, &lib_version);
   str = g_strdup_printf("NGRAPHLIB=%s\n"
-			"NGRAPHHOME=%s\n\n"
+			"NGRAPHHOME=%s\n"
+			"charset=%s\n\n"
 			"compiler:\n"
 			"%s\n"
 			"\n"
@@ -1426,6 +1430,7 @@ CmHelpAbout(void)
 			"%s\n",
 			lib,
 			home,
+			charset,
 			compiler,
 			lib_version);
   gtk_show_about_dialog(GTK_WINDOW(TopLevel),
