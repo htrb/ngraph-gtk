@@ -790,3 +790,36 @@ n_locale_to_utf8(const char *s)
   }
   return ustr;
 }
+
+size_t
+trim_incomplete_utf8_tail(const unsigned char *buf, size_t len)
+{
+  size_t end = len;
+
+  if (buf == NULL) return 0;
+
+  while (end > 0 && (buf[end - 1] & 0xC0) == 0x80) {
+    end--;
+  }
+
+  if (end > 0) {
+    unsigned char lead = buf[end - 1];
+    size_t char_len = 0;
+
+    if (lead < 0x80) {
+      char_len = 1;
+    } else if ((lead & 0xE0) == 0xC0) {
+      char_len = 2;
+    } else if ((lead & 0xF0) == 0xE0) {
+      char_len = 3;
+    } else if ((lead & 0xF8) == 0xF0) {
+      char_len = 4;
+    }
+
+    if (char_len == 0 || (end - 1) + char_len > len) {
+      end--;
+    }
+  }
+
+  return end;
+}
