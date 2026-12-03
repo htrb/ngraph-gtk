@@ -1261,6 +1261,10 @@ mgtkprintfstdout(const char *fmt, ...)
   va_start(ap, fmt);
   len = vsnprintf(buf, sizeof(buf), fmt, ap);
   va_end(ap);
+
+  if (trim_utf8_str(len, sizeof(buf), buf)) {
+    return 0;
+  }
   PutStdout(buf);
   return len;
 }
