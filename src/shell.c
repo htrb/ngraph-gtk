@@ -4961,10 +4961,62 @@ cmdexec_finalize(struct nshell *nshell, struct cmdlist *cmdroot, struct cmdexec_
 }
 
 static int
-cmdexec_step(struct nshell *nshell, struct cmdexec_fd *cmdfd, struct cmdstack **stroot, int namedfunc, int *err)
+cmdexec_handle_loop (struct nshell *nshell, struct cmdexec_fd *cmdfd, struct cmdstack **stroot)
+{
+  struct cmdstack *stcur;
+  switch (cmdfd->cmdcur->cmdno) {
+  case CPFOR:
+    if (cmdexec_cpfor(nshell, cmdfd, stroot)) return -1;
+    break;
+  case CPWHILE:
+  case CPUNTIL:
+    if (cmdexec_cpwhile_until(cmdfd, stroot) < 0) return -1;
+    break;
+  case CPDO:
+    if (cmdexec_cpdo(nshell, cmdfd, stroot)) return -1;
+    break;
+  case CPDONE:
+    if ((stcur=cmdstackgetpo(*stroot))==NULL) return -1;
+    cmdfd->cmdcur=stcur->cmd;
+    cmdfd->cmdcur=cmdfd->cmdcur->next;
+    break;
+  }
+  return 0;
+}
+
+static int
+cmdexec_handle_function (struct nshell *nshell, struct cmdexec_fd *cmdfd, struct cmdstack **stroot)
 {
   struct prmlist *prmcur;
-  struct cmdstack *stcur,*st;
+  struct cmdstack *stcur, *st;
+  switch (cmdfd->cmdcur->cmdno) {
+  case CPFN:
+    if ((stcur=cmdstackcat(stroot,CPFN))==NULL) return -1;
+    prmcur=cmdfd->cmdcur->prm;
+    stcur->val=prmcur->str;
+    if (newfunc(nshell,prmcur->str)==NULL) return -1;
+    cmdfd->cmdcur=cmdfd->cmdcur->next;
+    break;
+  case CPBI:
+    if ((st=cmdstackgetpo(*stroot))==NULL) return -1;
+    if ((stcur=cmdstackcat(stroot,CPBI))==NULL) return -1;
+    stcur->val=st->val;
+    stcur->cmd=cmdfd->cmdcur->done;
+    cmdfd->cmdcur=cmdfd->cmdcur->next;
+    break;
+  case CPBO:
+    cmdstackrmlast(stroot);
+    cmdstackrmlast(stroot);
+    cmdfd->cmdcur=cmdfd->cmdcur->next;
+    break;
+  }
+  return 0;
+}
+
+static int
+cmdexec_step(struct nshell *nshell, struct cmdexec_fd *cmdfd, struct cmdstack **stroot, int namedfunc, int *err)
+{
+  struct cmdstack *stcur;
   if (ninterrupt()) return -1;
   stcur=cmdstackgetpo(*stroot);
 
@@ -4991,38 +5043,16 @@ cmdexec_step(struct nshell *nshell, struct cmdexec_fd *cmdfd, struct cmdstack **
     if (cmdexec_handle_case(nshell, cmdfd, stroot) < 0) return -1;
     break;
   case CPFOR:
-    if (cmdexec_cpfor(nshell, cmdfd, stroot)) return -1;
-    break;
   case CPWHILE:
   case CPUNTIL:
-    if (cmdexec_cpwhile_until(cmdfd, stroot) < 0) return -1;
-    break;
   case CPDO:
-    if (cmdexec_cpdo(nshell, cmdfd, stroot)) return -1;
-    break;
   case CPDONE:
-    if ((stcur=cmdstackgetpo(*stroot))==NULL) return -1;
-    cmdfd->cmdcur=stcur->cmd;
-    cmdfd->cmdcur=cmdfd->cmdcur->next;
+    if (cmdexec_handle_loop(nshell, cmdfd, stroot) < 0) return -1;
     break;
   case CPFN:
-    if ((stcur=cmdstackcat(stroot,CPFN))==NULL) return -1;
-    prmcur=cmdfd->cmdcur->prm;
-    stcur->val=prmcur->str;
-    if (newfunc(nshell,prmcur->str)==NULL) return -1;
-    cmdfd->cmdcur=cmdfd->cmdcur->next;
-    break;
   case CPBI:
-    if ((st=cmdstackgetpo(*stroot))==NULL) return -1;
-    if ((stcur=cmdstackcat(stroot,CPBI))==NULL) return -1;
-    stcur->val=st->val;
-    stcur->cmd=cmdfd->cmdcur->done;
-    cmdfd->cmdcur=cmdfd->cmdcur->next;
-    break;
   case CPBO:
-    cmdstackrmlast(stroot);
-    cmdstackrmlast(stroot);
-    cmdfd->cmdcur=cmdfd->cmdcur->next;
+    if (cmdexec_handle_function(nshell, cmdfd, stroot) < 0) return -1;
     break;
   case CPNO:
     if (cmdexec_cpno(nshell, namedfunc, cmdfd, stroot, err)) return -1;
