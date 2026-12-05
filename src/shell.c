@@ -363,14 +363,14 @@ shgetstdin(void)
 
 #if HAVE_READLINE_READLINE_H
 static char *
-nreadline(char *prompt)
+nreadline(const char *prompt)
 {
   return readline(prompt);
 }
 #endif
 
 static void
-remove_duplicate_history(char *str)
+remove_duplicate_history(const char *str)
 {
   HIST_ENTRY *entry;
   int pos;
@@ -680,7 +680,7 @@ init_cmd_tbl(void)
 }
 
 shell_proc
-check_cmd(char *name)
+check_cmd(const char *name)
 {
   shell_proc proc;
   int r;
@@ -693,7 +693,7 @@ check_cmd(char *name)
 }
 
 int
-check_cpcmd(char *name)
+check_cpcmd(const char *name)
 {
   int r, i;
 
@@ -821,7 +821,7 @@ cmdstackrmlast(struct cmdstack **stroot)
 }
 
 static struct vallist *
-create_vallist(char *name, const char *val)
+create_vallist(const char *name, const char *val)
 {
   struct vallist *valnew;
 
@@ -864,7 +864,7 @@ free_vallist(struct vallist *val)
 }
 
 char *
-addval(struct nshell *nshell,char *name,const char *val)
+addval(struct nshell *nshell,const char *name,const char *val)
 /* addval() returns NULL on error */
 {
   struct vallist *valnew, *valcur;
@@ -889,7 +889,7 @@ addval(struct nshell *nshell,char *name,const char *val)
 }
 
 static char *
-saveval(struct nshell *nshell,char *name,char *val, struct vallist **newvalroot)
+saveval(struct nshell *nshell,const char *name,const char *val, struct vallist **newvalroot)
 /* saveval() returns NULL on error */
 {
   struct vallist *valnew, *valcur;
@@ -960,8 +960,8 @@ restoreval(struct nshell *nshell,struct vallist *newvalroot)
   }
 }
 
-char *
-addexp(struct nshell *nshell,char *name)
+const char *
+addexp(struct nshell *nshell, const char *name)
 /* addexp() returns NULL on error */
 {
   if (nhash_set_int(nshell->exproot, name, TRUE))
@@ -971,7 +971,7 @@ addexp(struct nshell *nshell,char *name)
 }
 
 int
-delval(struct nshell *nshell,char *name)
+delval(struct nshell *nshell,const char *name)
 {
   struct vallist *val;
   int r, hkey;
@@ -988,7 +988,7 @@ delval(struct nshell *nshell,char *name)
 }
 
 char *
-getval(struct nshell *nshell,char *name)
+getval(struct nshell *nshell,const char *name)
 {
   struct vallist *val;
 
@@ -996,11 +996,11 @@ getval(struct nshell *nshell,char *name)
   if (val && ! val->func) {
     return val->val;
   }
-  return FALSE;
+  return NULL;
 }
 
 static int
-getexp(struct nshell *nshell,char *name)
+getexp(struct nshell *nshell,const char *name)
 {
   int i, r;
 
@@ -1009,7 +1009,7 @@ getexp(struct nshell *nshell,char *name)
 }
 
 static char *
-newfunc(struct nshell *nshell,char *name)
+newfunc(struct nshell *nshell,const char *name)
 /* newfunc() returns NULL on error */
 {
   struct vallist *valnew, *valcur;
@@ -1105,7 +1105,7 @@ addfunc(struct nshell *nshell,char *name,struct cmdlist *val)
 }
 
 struct cmdlist *
-getfunc(struct nshell *nshell,char *name)
+getfunc(struct nshell *nshell,const char *name)
 {
   struct vallist *val;
 
@@ -5348,7 +5348,7 @@ sherror(int code)
 }
 
 void
-sherror2(int code,char *mes)
+sherror2(int code,const char *mes)
 {
   if (mes!=NULL) {
     printfstderr("shell: %.64s `%.64s'.\n",cmderrorlist[code-100],mes);
@@ -5358,7 +5358,7 @@ sherror2(int code,char *mes)
 }
 
 void
-sherror3(char *cmd,int code,char *mes)
+sherror3(const char *cmd,int code,const char *mes)
 {
   cmd = CHK_STR(cmd);
   if (mes!=NULL) {
@@ -5370,7 +5370,7 @@ sherror3(char *cmd,int code,char *mes)
 }
 
 void
-sherror4(char *cmd,int code)
+sherror4(const char *cmd,int code)
 {
   cmd = CHK_STR(cmd);
   printfstderr("shell: %.64s: %.64s\n",cmd,cmderrorlist[code-100]);
@@ -5396,7 +5396,7 @@ shellrestorestdio(const struct nshell *nshell)
 }
 
 int
-setshelloption(struct nshell *nshell,char *opt)
+setshelloption(struct nshell *nshell,const char *opt)
 {
   int flag;
 
@@ -5428,7 +5428,7 @@ setshelloption(struct nshell *nshell,char *opt)
 }
 
 int
-getshelloption(struct nshell *nshell,char opt)
+getshelloption(struct nshell *nshell,const char opt)
 {
   switch (opt) {
   case 's':
@@ -5634,7 +5634,7 @@ system_in_thread(void *ptr)
 #endif	/* WINDOWS */
 
 int
-system_bg(char *cmd)
+system_bg(const char *cmd)
 {
 #if WINDOWS
   GThread *thread;
