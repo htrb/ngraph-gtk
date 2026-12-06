@@ -204,12 +204,21 @@ cmtest(struct nshell *nshell,int argc,char **argv)
   char opbuf[20];
   int oppo,numpo,numeric;
   int i;
+  int is_bracket = FALSE;
 
-  if (argc<2) return 0;
+  if (argc <= 0) return 1;
   numpo=-1;
   oppo=-1;
   numeric=FALSE;
-  if (strcmp2(argv[argc-1],"]")==0) argc--;
+  if (strcmp0(argv[0], "[") == 0) {
+    if (argc < 2 || strcmp0(argv[argc - 1], "]") != 0) {
+      sherror4(argv[0], ERRTESTSYNTAX);
+      return 1;
+    }
+    is_bracket = TRUE;
+    argc--;
+  }
+  if (argc == 1) return 1;
   i=1;
   while (i<argc) {
     if (!numeric) {
@@ -327,10 +336,10 @@ cmtest(struct nshell *nshell,int argc,char **argv)
         prebuf[oppo]=2;
         numeric=FALSE;
         i++;
-      } else if (strcmp2(argv[i],"]")==0) {
+      } else if (is_bracket && (strcmp2(argv[i], "]") == 0)) {
         i++;
       } else {
-        sherror4(argv[0],ERRTESTSYNTAX);
+        sherror4(argv[0], ERRTESTSYNTAX);
         return 1;
       }
     }
