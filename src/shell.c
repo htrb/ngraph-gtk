@@ -1813,6 +1813,8 @@ append_quoted(struct nshell *nshell, const char *str, int quote, GString *gstr)
   return 0;
 }
 
+#define LF_TO_SPACE 0
+
 static int
 expand_command(struct nshell *nshell, struct expand_context *cx, const char *cmd)
 {
@@ -1847,12 +1849,16 @@ expand_command(struct nshell *nshell, struct expand_context *cx, const char *cmd
   sout2 = -1;
   if (byte==-1) goto errexit;
   n = buf->len;
+#if LF_TO_SPACE
   for (int u = 0; u < n; u++) {
     if (buf->str[u] == '\n') {
       buf->str[u] = ' ';
     }
   }
   for (j=n-1;(j>=0) && (buf->str[j]==' ');j--);
+#else
+  for (j=n-1;(j>=0) && (buf->str[j]=='\n');j--);
+#endif
   g_string_truncate(buf, j+1);
   if (append_quoted(nshell, buf->str, *cx->quote, cx->s) < 0) goto errexit;
   ret = 0;
