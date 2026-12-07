@@ -1971,11 +1971,7 @@ expand_bquote (struct nshell *nshell, struct expand_context *cx, int ch)
 	if (ret < 0) return -1;
       }
     } else if (cx->param_buf==NULL) {
-      if (cx->cmd_buf!=NULL) {
-	g_string_append_c(cx->cmd_buf, ch);
-      } else {
-	g_string_append_c(cx->s, ch);
-      }
+      add_cmd_ch(cx, ch);
     }
     return 1;
   } else if ((ch=='`') && (*cx->quote!='\'')) {
