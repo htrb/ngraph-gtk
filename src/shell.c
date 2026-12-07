@@ -1942,6 +1942,16 @@ expand_dollar_paren (struct nshell *nshell, struct expand_context *cx, const cha
 
 #define g_string_get_string(s) ((s) ? (s)->str : NULL)
 
+static void
+add_cmd_ch(struct expand_context *cx, int ch)
+{
+  if (cx->cmd_buf!=NULL) {
+    g_string_append_c(cx->cmd_buf, ch);
+  } else {
+    g_string_append_c(cx->s, ch);
+  }
+}
+
 static int
 expand_bquote (struct nshell *nshell, struct expand_context *cx, int ch)
 {
