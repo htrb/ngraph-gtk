@@ -1502,7 +1502,13 @@ getcmdline_parse_tokens(char *tok2, struct cmdlist **cmdroot, struct cmdlist **p
       if (quote2->quote || quote2->bquote || quote2->paren.depth) l++;
       if ((po=g_malloc(len+l+1))==NULL) return -1;
       strcpy(po,prmcur->str);
-      if (quote2->quote || quote2->bquote || quote2->paren.depth) *(po+l-1)='\n';
+      if (quote2->quote || quote2->bquote || quote2->paren.depth) {
+	if (quote2->escape) {
+	  l--;
+	} else {
+	  *(po+l-1)='\n';
+	}
+      }
       if (spo!=NULL) strncpy(po+l,spo,len);
       *(po+len+l)='\0';
       g_free(prmcur->str);
