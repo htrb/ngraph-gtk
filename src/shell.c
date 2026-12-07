@@ -1992,13 +1992,7 @@ static int
 expand_escape(struct expand_context *cx, int ch, int chn)
 {
   if (cx->escape) {
-    if (cx->param_buf==NULL) {
-      if (cx->cmd_buf!=NULL) {
-	g_string_append_c(cx->cmd_buf, ch);
-      } else {
-	g_string_append_c(cx->s, ch);
-      }
-    }
+    if (cx->param_buf==NULL) add_cmd_ch(cx, ch);
     cx->escape=FALSE;
     return 1;
   }
@@ -2010,11 +2004,7 @@ expand_escape(struct expand_context *cx, int ch, int chn)
 	g_string_append_c(cx->s, ch);
       }
     } else if (cx->param_buf==NULL) {
-      if (cx->cmd_buf!=NULL) {
-	g_string_append_c(cx->cmd_buf, ch);
-      } else {
-	g_string_append_c(cx->s, ch);
-      }
+      add_cmd_ch(cx, ch);
     }
     return 1;
   }
