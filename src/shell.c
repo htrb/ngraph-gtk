@@ -1683,12 +1683,14 @@ static char *
 fnexpand(struct nshell *nshell,char *str)
 {
   int escape,str_expand,str_noexpand,quote,i,j,len,num;
+  int has_item, quoted_empty;
   char *po;
   GString *s,*s2;
   char **namelist;
 
   po=str;
   escape=str_expand=str_noexpand=FALSE;
+  has_item=quoted_empty=FALSE;
   quote='\0';
   s = g_string_new(NULL);
   s2 = g_string_new(NULL);
@@ -1696,15 +1698,22 @@ fnexpand(struct nshell *nshell,char *str)
   for (i=0;i<=len;i++) {
     if (escape && (po[i]!='\0')) {
       escape=FALSE;
+      has_item=TRUE;
       g_string_append_c(s,po[i]);
       if (strchr("*?[",po[i])!=NULL) str_noexpand=TRUE;
     } else if (po[i]=='\\') {
-      if (check_quote(quote, po[i+1])) escape=TRUE;
-      else g_string_append_c(s,po[i]);
-    } else if (po[i]==(char )0x02) escape=TRUE;
-    else if ((po[i]==(char )0x01) || (po[i]=='\0')) {
-      if (s->len) {
-        if (!nshell->optionf && str_expand && !str_noexpand) {
+      if (check_quote(quote, po[i+1])) {
+	escape=TRUE;
+      } else {
+        has_item=TRUE;
+        g_string_append_c(s,po[i]);
+      }
+    } else if (po[i]==(char )0x02) {
+      escape=TRUE;
+      has_item=TRUE;
+    } else if ((po[i]==(char )0x01) || (po[i]=='\0')) {
+      if (s->len || has_item || quoted_empty || (po[i]==(char )0x01)) {
+        if (!nshell->optionf && str_expand && !str_noexpand && s->len) {
           if ((num=nglob(s->str,&namelist))==-1) goto errexit;
           for (j=0;j<num;j++) {
             g_string_append(s2, (char *)(namelist[j]));
@@ -1716,15 +1725,23 @@ fnexpand(struct nshell *nshell,char *str)
           g_string_append_c(s2, (char )0x01);
         }
       }
-      str_expand=FALSE;
-      if (po[i]==(char )0x01) for (;po[i+1]==(char )0x01;i++);
+      str_expand=str_noexpand=FALSE;
+      has_item=quoted_empty=FALSE;
       g_string_truncate(s, 0);
     } else if ((quote=='"') || (quote=='\'')) {
-      if (po[i]==quote) quote='\0';
-      else g_string_append_c(s,po[i]);
-      if (strchr("*?[",po[i])!=NULL) str_noexpand=TRUE;
-    } else if (po[i]=='\'' || po[i]=='"') quote=po[i];
-    else {
+      if (po[i]==quote) {
+        if (s->len == 0 && !has_item) quoted_empty=TRUE;
+        quote='\0';
+      } else {
+        has_item=TRUE;
+        g_string_append_c(s,po[i]);
+        if (strchr("*?[",po[i])!=NULL) str_noexpand=TRUE;
+      }
+    } else if (po[i]=='\'' || po[i]=='"') {
+      quote=po[i];
+      has_item=TRUE;
+    } else {
+      has_item=TRUE;
       g_string_append_c(s,po[i]);
       if (strchr("*?[",po[i])!=NULL) str_expand=TRUE;
     }
@@ -1805,6 +1822,7 @@ struct expand_context {
   GString *param_buf;			/* parameter expansion */
   char *name, *val, valf, valf2;
   GString *s;
+  int skip_next_dquote;
 };
 
 static int
@@ -2265,6 +2283,13 @@ expand_all_args_main(struct nshell *nshell, struct expand_context *cx, int type)
   char ch;
   int j;
   cx->val=getval(nshell,"IFS");
+  if (nshell->argc <= 1 && type == '@' && *cx->quote == '"') {
+    if (cx->s->len > 0 && cx->s->str[cx->s->len - 1] == '"') {
+      g_string_truncate(cx->s, cx->s->len - 1);
+      cx->skip_next_dquote = TRUE;
+    }
+    return 1;
+  }
   if (cx->val==NULL) ch='\0';
   else ch=cx->val[0];
   for (j=1;j<nshell->argc;j++) {
@@ -2539,6 +2564,11 @@ expand_variable(struct nshell *nshell, struct expand_context *cx, const char *po
 static int
 expand_quotation(struct expand_context *cx, int ch)
 {
+  if (cx->skip_next_dquote && ch == '"') {
+    *cx->quote = '\0';
+    cx->skip_next_dquote = FALSE;
+    return 1;
+  }
   if ((*cx->quote=='"') || (*cx->quote=='\'')) {
     if (ch==*cx->quote) *cx->quote='\0';
     if (cx->param_buf==NULL) {
@@ -2584,6 +2614,7 @@ expand(struct nshell *nshell,const char *str,int *quote,int *bquote, int ifsexp)
   cx.name = NULL;
   cx.cmd_buf = cx.param_buf = NULL;
   cx.escape = FALSE;
+  cx.skip_next_dquote = FALSE;
   char *ifs = getval(nshell,"IFS");
 
   for (i=0;po[i]!='\0';i++) {
