@@ -1,0 +1,115 @@
+#!/bin/sh
+
+# Create a temporary working directory and clean it up on exit
+TMPDIR_WORK=$(mktemp -d "${TMPDIR:-/tmp}/test_caret.XXXXXX")
+CWD=$(pwd)
+cleanup() {
+    rm -rf "$TMPDIR_WORK"
+    cd $CWD
+}
+
+PASS_COUNT=0
+FAIL_COUNT=0
+
+# Execute a script snippet in the target shell and compare stdout with expected output
+assert_output() {
+    label="$1"
+    script="$2"
+    expected="$3"
+
+    # Run inside the temporary working directory so relative file operations stay isolated
+    # Note: If TARGET_SH does not support -c, use:
+    # actual=$(cd "$TMPDIR_WORK" && printf '%s\n' "$script" | "$TARGET_SH" 2>&1) || true
+    actual=$(cd "$TMPDIR_WORK" && eval "$script") || true
+
+    if [ "$actual" = "$expected" ]; then
+        printf '[PASS] %s\n' "$label"
+        PASS_COUNT=$((PASS_COUNT + 1))
+    else
+        printf '[FAIL] %s\n' "$label"
+        printf '  Script  : %s\n' "$script"
+        printf '  Expected: [%s]\n' "$expected"
+        printf '  Actual  : [%s]\n' "$actual"
+        FAIL_COUNT=$((FAIL_COUNT + 1))
+    fi
+}
+
+# 1. Basic single-token handling (ensure '^' does not split words)
+assert_output \
+    "1-1: Caret in the middle of a word" \
+    'printf "<%s>" a^b' \
+    '<a^b>'
+
+assert_output \
+    "1-2: Leading caret in a word" \
+    'printf "<%s>" ^foo file.txt' \
+    '<^foo><file.txt>'
+
+assert_output \
+    "1-3: Trailing caret in a word" \
+    'printf "<%s>" HEAD^' \
+    '<HEAD^>'
+
+assert_output \
+    "1-4: Standalone caret as a normal argument" \
+    'printf "<%s>" ^' \
+    '<^>'
+
+# 2. Interaction with other shell metacharacters
+assert_output \
+    "2-1: Caret adjacent to pipe '|'" \
+    'printf "<%s>" a^b|cat' \
+    '<a^b>'
+
+assert_output \
+    "2-2: Caret adjacent to semicolon ';'" \
+    'printf "<%s>" a^b;printf "<%s>" c' \
+    '<a^b><c>'
+
+# 3. Quoting, escaping, and expansions
+assert_output \
+    "3-1: Double quotes, single quotes, and backslash escape" \
+    'printf "<%s>" "a^b" '\''c^d'\'' e\^f' \
+    '<a^b><c^d><e^f>'
+
+assert_output \
+    "3-2: Caret inside parameter expansion" \
+    'var=abc; printf "<%s>" "${var}^def"' \
+    '<abc^def>'
+
+assert_output \
+    "3-3: Caret inside command substitution" \
+    'printf "<%s>" "$(printf "<%s>" a^b)"' \
+    '<<a^b>>'
+
+# 4. Redirection with filenames containing '^'
+printf 'payload^data' > "$TMPDIR_WORK/file^1"
+
+assert_output \
+    "4-1: Input/output redirection with '^' in filenames" \
+    'cat <file^1 >file^2 && cat file^2' \
+    'payload^data'
+
+# 5. Pathname expansion (globbing) with '[^...]' and '[!...]'
+mkdir -p "$TMPDIR_WORK/globdir"
+: > "$TMPDIR_WORK/globdir/apple"
+: > "$TMPDIR_WORK/globdir/banana"
+: > "$TMPDIR_WORK/globdir/cherry"
+
+assert_output \
+    "5-1: POSIX standard negated bracket '[!a]*'" \
+    'cd globdir && printf "<%s>" [!a]*' \
+    '<banana><cherry>'
+
+assert_output \
+    "5-2: Bracket expression with caret '[^a]*' passed without token splitting" \
+    'cd globdir && printf "<%s>" [^a]*' \
+    '<banana><cherry>'
+
+# Summary
+printf '\nResult: %d passed, %d failed\n' "$PASS_COUNT" "$FAIL_COUNT"
+
+cleanup
+
+PASS=$((PASS + PASS_COUNT))
+FAIL=$((FAIL + FAIL_COUNT))

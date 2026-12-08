@@ -1,0 +1,225 @@
+#!/bin/sh
+# POSIX sh here-document edge case test suite
+
+#set -u
+
+PASS_COUNT=0
+FAIL_COUNT=0
+TMPDIR_WORK=""
+
+cleanup() {
+    if [ -n "${TMPDIR_WORK:-}" ] && [ -d "$TMPDIR_WORK" ]; then
+        rm -rf "$TMPDIR_WORK"
+    fi
+}
+#trap cleanup EXIT HUP INT TERM
+
+TMPDIR_WORK=$(mktemp -d "${TMPDIR:-/tmp}/posix_heredoc_test.XXXXXX")
+
+assert_eq() {
+    test_name="$1"
+    expected="$2"
+    actual="$3"
+
+    if [ "x$expected" = "x$actual" ]; then
+        PASS_COUNT=$((PASS_COUNT + 1))
+        printf '[PASS] %s\n' "$test_name"
+    else
+        FAIL_COUNT=$((FAIL_COUNT + 1))
+        printf '[FAIL] %s\n' "$test_name"
+        printf '  expected (od -c): %s\n' "$(printf '%s\n' "$expected")"
+        printf '  actual   (od -c): %s\n' "$(printf '%s\n' "$actual")"
+    fi
+}
+
+# 1. Unquoted delimiter: variable, arithmetic, command substitution
+VAR="hello"
+cat <<EOF > "$TMPDIR_WORK/expected_2000.txt"
+var=$VAR
+math=$((2 + 3 * 4))
+cmd=$(printf 'ok')
+EOF
+actual=$(cat "$TMPDIR_WORK/expected_2000.txt")
+expected=$(printf 'var=hello\nmath=14\ncmd=ok')
+assert_eq "unquoted delimiter expansions" "$expected" "$actual"
+
+# 2. Single-quoted delimiter: no expansion, backslashes preserved
+cat <<'EOF' > "$TMPDIR_WORK/expected_2000.txt"
+var=$VAR
+math=$((1 + 1))
+cmd=$(printf 'no')
+slash=\n\t\$\\
+EOF
+actual=$(cat "$TMPDIR_WORK/expected_2000.txt")
+expected=$(printf 'var=$VAR\nmath=$((1 + 1))\ncmd=$(printf '\''no'\'')\nslash=\\n\\t\\$\\\\')
+assert_eq "single-quoted delimiter literal" "$expected" "$actual"
+
+# 3. Double-quoted delimiter: no expansion
+cat <<"EOF" > "$TMPDIR_WORK/expected_2000.txt"
+var=$VAR
+math=$((1 + 1))
+EOF
+actual=$(cat "$TMPDIR_WORK/expected_2000.txt")
+expected=$(printf 'var=$VAR\nmath=$((1 + 1))')
+assert_eq "double-quoted delimiter literal" "$expected" "$actual"
+
+# 4. Backslash-escaped delimiter: treated as quoted (no expansion)
+cat <<\EOF > "$TMPDIR_WORK/expected_2000.txt"
+var=$VAR
+EOF
+actual=$(cat "$TMPDIR_WORK/expected_2000.txt")
+expected='var=$VAR'
+assert_eq "backslash-escaped delimiter literal" "$expected" "$actual"
+
+# 5. Backslash behavior inside unquoted here-doc
+cat <<EOF > "$TMPDIR_WORK/expected_2000.txt"
+dollar=\$VAR
+bs_dollar=\\$VAR
+double_bs=\\
+non_special=\n\a\"
+EOF
+actual=$(cat "$TMPDIR_WORK/expected_2000.txt")
+expected=$(printf 'dollar=$VAR\nbs_dollar=\\hello\ndouble_bs=\\\nnon_special=\\n\\a\\"')
+assert_eq "backslash rules in unquoted here-doc" "$expected" "$actual"
+
+# 6. Line continuation (backslash immediately before newline) in unquoted here-doc
+cat <<EOF > "$TMPDIR_WORK/expected_2000.txt"
+line1_\
+line2
+EOF
+actual=$(cat "$TMPDIR_WORK/expected_2000.txt")
+expected='line1_line2'
+assert_eq "line continuation in unquoted here-doc" "$expected" "$actual"
+
+# 7. Line continuation in quoted here-doc (POSIX: backslash before newline is kept or joined? Test actual shell behavior)
+cat <<'EOF' > "$TMPDIR_WORK/expected_2000.txt"
+line1_\
+line2
+EOF
+actual=$(cat "$TMPDIR_WORK/expected_2000.txt")
+expected=$(printf 'line1_\\\nline2')
+assert_eq "backslash-newline in single-quoted here-doc" "$expected" "$actual"
+
+# 8. <<- strips leading TABS only, NOT spaces, and allows leading tabs before delimiter
+cat <<-EOF > "$TMPDIR_WORK/expected_2000.txt"
+	tab1
+		tab2
+  two_spaces
+	  tab_then_spaces
+	EOF
+actual=$(cat "$TMPDIR_WORK/expected_2000.txt")
+expected=$(printf 'tab1\ntab2\n  two_spaces\n  tab_then_spaces')
+assert_eq "<<- leading tab stripping and indented delimiter" "$expected" "$actual"
+
+# 9. Empty here-document
+cat <<EOF > "$TMPDIR_WORK/expected_2000.txt"
+EOF
+actual=$(cat "$TMPDIR_WORK/expected_2000.txt")
+expected=''
+assert_eq "empty here-document" "$expected" "$actual"
+
+# 10. Delimiter-like prefix on a line must NOT end the here-document
+cat <<EOF > "$TMPDIR_WORK/expected_2000.txt"
+EOF_EXTRA
+MY_EOF
+EOF
+actual=$(cat "$TMPDIR_WORK/expected_2000.txt")
+expected=$(printf 'EOF_EXTRA\nMY_EOF')
+assert_eq "partial delimiter match does not terminate" "$expected" "$actual"
+
+# 11. Multiple here-documents on a single command line
+# Both redirect fd 0, so the later <<B overwrites <<A on stdin
+cat <<A <<B > "$TMPDIR_WORK/expected_2000.txt"
+from_A
+A
+from_B
+B
+actual=$(cat "$TMPDIR_WORK/expected_2000.txt")
+expected='from_B'
+assert_eq "multiple here-documents on one command (later <<B wins stdin)" "$expected" "$actual"
+
+# 12. Here-document combined with pipeline
+cat <<'EOF' | tr 'a-z' 'A-Z' > "$TMPDIR_WORK/expected_2000.txt"
+abc
+def
+EOF
+actual=$(cat "$TMPDIR_WORK/expected_2000.txt")
+expected=$(printf 'ABC\nDEF')
+assert_eq "here-document with pipeline" "$expected" "$actual"
+
+# 13. Here-document inside command substitution and subshell
+# actual=$(
+#     (
+#         cat <<EOF
+# inside_subshell
+# EOF
+#     )
+# )
+# expected='inside_subshell'
+# assert_eq "here-document inside subshell" "$expected" "$actual"
+
+# 14. Here-document inside function body (parsed at function definition time)
+# fn_with_heredoc() {
+#     local_like_val="dyn"
+#     cat <<EOF
+# static_or_dyn=$local_like_val
+# EOF
+# }
+# local_like_val="init"
+# actual=$(fn_with_heredoc)
+# expected='static_or_dyn=dyn'
+# assert_eq "here-document inside function" "$expected" "$actual"
+
+# 15. Large multi-line here-document (e.g., 2,000 lines)
+# gen_file="$TMPDIR_WORK/expected_2000.txt"
+# : > "$gen_file"
+# i=1
+# while [ "$i" -le 2000 ]; do
+#     printf 'line-%04d-payload-abcdefghijklmnopqrstuvwxyz\n' "$i" >> "$gen_file"
+#     i=$((i + 1))
+# done
+
+# out_file="$TMPDIR_WORK/actual_2000.txt"
+# i=1
+# while [ "$i" -le 2 ]; do
+#     printf 'line-%04d-payload-abcdefghijklmnopqrstuvwxyz\n' "$i"
+#     i=$((i + 1))
+# done > "$TMPDIR_WORK/src_lines.txt"
+
+
+# # Build dynamic test via file to avoid long command line issues
+# runner="$TMPDIR_WORK/run_2000.sh"
+# {
+#     printf '#!/bin/sh\ncat <<EOF > "%s"\n' "$out_file"
+#     cat "$TMPDIR_WORK/src_lines.txt"
+#     printf 'EOF\n'
+# } > "$runner"
+# sh "$runner"
+
+# if cmp -s "$gen_file" "$out_file"; then
+#     PASS_COUNT=$((PASS_COUNT + 1))
+#     printf '[PASS] large 2000-line here-document\n'
+# else
+#     FAIL_COUNT=$((FAIL_COUNT + 1))
+#     printf '[FAIL] large 2000-line here-document\n'
+# fi
+
+# 16. Missing trailing newline before delimiter (file-based test)
+# no_nl_script="$TMPDIR_WORK/no_nl.sh"
+# printf 'cat <<EOF\nno_trailing_newlineEOF\n' > "$no_nl_script"
+# actual=$(sh "$no_nl_script" 2>/dev/null || true)
+# # POSIX allows or warns depending on implementation; verify non-crash and check behavior
+# if [ -n "$actual" ]; then
+#     PASS_COUNT=$((PASS_COUNT + 1))
+#     printf '[PASS] delimiter immediately after non-newline text (no crash)\n'
+# else
+#     FAIL_COUNT=$((FAIL_COUNT + 1))
+#     printf '[FAIL] delimiter immediately after non-newline text produced empty output\n'
+# fi
+
+cleanup
+
+printf '\nSummary: %d passed, %d failed\n' "$PASS_COUNT" "$FAIL_COUNT"
+
+PASS=$((PASS + PASS_COUNT))
+FAIL=$((FAIL + FAIL_COUNT))

@@ -1,0 +1,98 @@
+#!/bin/sh
+
+pass=0
+fail=0
+
+# 引数2つ（期待値、実測値）を比較して結果を表示するヘルパー
+check() {
+    desc=$1
+    expected=$2
+    actual=$3
+
+    if [ "$expected" = "$actual" ]; then
+        printf '[PASS] %s\n' "$desc"
+        pass=$((pass + 1))
+    else
+        printf '[FAIL] %s\n       expected: %s\n       actual:   %s\n' "$desc" "$expected" "$actual"
+        fail=$((fail + 1))
+    fi
+}
+
+# 1. シングルクォート内（'...'）: \ もそのまま保持される
+check "1-1. single quote with single backslash" '\' '\'
+check "1-2. single quote with double backslash" '\\' '\\'
+check "1-3. single quote with dollar" '\$HOME' '\$HOME'
+check "1-4. single quote with newline" 'a\
+b' "a\\
+b"
+
+# 2. クォーテーション外（unquoted）
+# 2a. 空白・メタ文字のエスケープ（\ は消費される）
+val=a\ b
+check "2-1. unquoted space escape" "a b" "$val"
+
+# 2b. 行末の \ + 改行（ライン継続：両方とも消える）
+val="line1\
+line2"
+check "2-2. unquoted line continuation" "line1line2" "$val"
+
+# 2c. 変数展開の抑止（\ は消費され、$ はリテラルになる）
+HOME_BACKUP=$HOME
+HOME="/tmp/example"
+val=\${HOME}
+check "2-3. unquoted dollar escape" '${HOME}' "$val"
+HOME=$HOME_BACKUP
+
+# 3. ダブルクォート内（"..."）
+# POSIX sh では " 中の \ は $, `, ", \, <newline> の直前のみ特別な意味を持つ
+val="\\"
+check "3-1. double quote escaped backslash" '\' "$val"
+
+val="\$HOME"
+check "3-2. double quote escaped dollar" '$HOME' "$val"
+
+val='line1\
+line2'
+check "3-3. single quote line continuation" "$(printf 'line1\\\nline2')" "$val"
+
+# ダブルクォート内で " 自体をエスケープ
+val="quote: \"ok\""
+check "3-4. double quote escaped quote" 'quote: "ok"' "$val"
+
+val="`echo line1\
+line2`"
+check "3-5. back quote line continuation" "line1line2" "$val"
+
+val="$(echo line1\
+line2)"
+check "3-6. \$() line continuation" "line1line2" "$val"
+
+# 4. コマンド置換の比較: $(...) vs `...`
+out_dollar=$(printf '\\\\')
+check "4-1. \$(...) preserves double backslash from printf '\\\\\\\\'" '\\' "$out_dollar"
+
+# バッククォート内では \ が事前エスケープとして消費される
+out_backtick=`printf '\\\\'`
+check "4-2. backtick consumes backslash before printf '\\\\\\\\'" '\' "$out_backtick"
+
+# バッククォート内で \\ と書くと 1 つの \ に縮む
+out_backtick_literal=`printf '%s' "\\\\"`
+check "4-3. backtick with \\\\ inside command" '\' "$out_backtick_literal"
+
+# 5. printf / echo などの組み込みコマンド引数解釈との違い
+# ここは「シェルによるクォート解釈後」に printf の書式指定子へ渡る文字列のテスト
+out_printf_fmt=$(printf '\t|\n|%%')
+expected_printf=$(printf '%b' '\t|\n|%')
+check "5-1. printf format escape interpretation" "$expected_printf" "$out_printf_fmt"
+
+# 6. パラメータ展開内のパターンにおける \
+str="a*b"
+# クォートなしの * はグロブだが、\* にするとリテラル '*' として一致する
+case "$str" in
+    a\*b) matched="yes" ;;
+    *)    matched="no" ;;
+esac
+check "6-1. unquoted glob metacharacter escaped in case" "yes" "$matched"
+
+PASS=$(($PASS + $pass))
+FAIL=$(($FAIL + $fail))

@@ -1,0 +1,208 @@
+#!/bin/sh
+
+total=0
+failed=0
+
+result() {
+    index=$(printf '% 2s' "$1")
+    if [ "$2" = "$3" ]
+    then
+	total=$((total + 1))
+    else
+	failed=$((failed + 1))
+        echo "$index: NG expected='$3' actual='$2'"
+    fi
+}
+
+no=1
+
+# ==============================================================================
+# 1. 基本の $(...) とトークン境界
+# ==============================================================================
+
+# 期待: ab
+res=$(echo $(echo a)b)
+result "$((no += 1))" "$res" "ab"
+
+# 期待: ab
+res=$(echo $(echo a)$(echo b))
+result "$((no += 1))" "$res" "ab"
+
+# 期待:
+# a
+# b
+res=$(echo $(echo a);echo b)
+result "$((no += 1))" "$res" "a
+b"
+
+# 期待:
+# a
+# b）
+res=$(echo $(echo a);echo b）)
+result "$((no += 1))" "$res" "a
+b）"
+
+# 期待: (a)
+res=$(echo $(echo "(a)"))
+result "$((no += 1))" "$res" "(a)"
+
+
+# ==============================================================================
+# 2. ネストした $(...) と複数行展開
+# ==============================================================================
+
+# 期待: aaa
+res=$(echo $(echo $(
+case a in
+(a)
+echo aaa
+;;
+esac
+)))
+result "$((no += 1))" "$res" "aaa"
+
+# 期待: aaa
+res=$(echo $(echo "$(
+case a in
+(a)
+echo aaa
+;;
+esac
+)"))
+result "$((no += 1))" "$res" "aaa"
+
+# 期待: x-y-z
+res=$(echo $(echo x-$(echo y-$(echo z))))
+result "$((no += 1))" "$res" "x-y-z"
+
+# 期待:
+# first
+# second
+res=$(echo $(
+echo first
+echo second
+))
+result "$((no += 1))" "$res" "first
+second"
+
+
+# ==============================================================================
+# 3. クォート（'..."..."...'）とエスケープの組み合わせ
+# ==============================================================================
+
+# クォート内の ) や $(...) が誤爆しないか
+# 期待: ) and foo
+res=$(echo $(echo ") and $(echo foo)"))
+result "$((no += 1))" "$res" ") and foo"
+
+# シングルクォート内の $(...) は展開されないか
+# 期待: $(echo not_expanded)
+res=$(echo '$(echo not_expanded)')
+result "$((no += 1))" "$res" '$(echo not_expanded)'
+
+# ダブルクォート内のバックスラッシュエスケープ
+# 期待: $foo "bar" \baz
+res=$(echo $(echo "\$foo \"bar\" \\baz"))
+result "$((no += 1))" "$res" '$foo "bar" \baz'
+
+# 複数行にまたがるクォートと $(...) の併用
+# 期待: line1 line2
+res=$(echo "$(echo "line1
+line2")")
+result "$((no += 1))" "$res" 'line1
+line2'
+
+
+# ==============================================================================
+# 4. パラメータ展開・ブレース展開・算術展開との共存
+# ==============================================================================
+
+# 期待: hello
+x=hello
+res=$(echo $(echo ${x}))
+result "$((no += 1))" "$res" 'hello'
+
+# 期待: default_val
+unset y
+res=$(echo $(echo ${y:-default_val}))
+result "$((no += 1))" "$res" 'default_val'
+
+# 期待: 7
+res=$(echo $(echo $((1 + 2 * 3))))
+result "$((no += 1))" "$res" '7'
+
+# 期待: 10
+res=$(echo $(( $(echo 4) + $(echo 6) )))
+result "$((no += 1))" "$res" '10'
+
+
+# ==============================================================================
+# 5. パイプ・論理演算子・制御構文との組み合わせ
+# ==============================================================================
+
+# パイプと $(...)
+# 期待: upper
+res=$(echo $(echo upper) | cat)
+result "$((no += 1))" "$res" 'upper'
+
+# && / || との組み合わせ
+# 期待: ok
+res=$(true && echo $(echo ok))
+result "$((no += 1))" "$res" 'ok'
+
+# 期待: fallback
+res=$(false || echo $(echo fallback))
+result "$((no += 1))" "$res" 'fallback'
+
+# if / for の中に $(...) を含むケース
+# 期待: hit
+res=$(if true; then
+  echo $(echo hit)
+fi)
+result "$((no += 1))" "$res" 'hit'
+
+# 期待:
+# v1
+# v2
+res=$(for item in $(echo "v1 v2"); do
+  echo $item
+done)
+result "$((no += 1))" "$res" 'v1
+v2'
+
+a=aaa
+b=bbb
+res=$(case $b in
+	  (bbb)
+	      echo "outer b"
+	      case $a in
+		  (aaa)
+		      echo "inner a"
+ 		      ;;
+		  (*)
+		      echo bbb
+		      ;;
+	      esac
+	      echo "outer b"
+ 	      ;;
+	  (*)
+	      echo bbb
+	      ;;
+      esac)
+result "$((no += 1))" "$res" 'outer b
+inner a
+outer b'
+
+
+# ==============================================================================
+# 6. エラー系（異常系でクラッシュせず適切にエラーを返すか）
+# ==============================================================================
+
+# 閉じ括弧不足（unexpected EOF / bad substitution になるか）
+# echo $(echo unclosed
+
+# 閉じクォート不足
+# echo "$(echo unclosed_quote)
+
+PASS=$((PASS + total - failed))
+FAIL=$((FAIL + failed))
