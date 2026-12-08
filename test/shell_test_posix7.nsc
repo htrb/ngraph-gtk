@@ -1,0 +1,141 @@
+#!/bin/sh
+
+failures=0
+total=0
+
+assert_eq() {
+    desc=$1
+    actual=$2
+    expected=$3
+    total=$((total + 1))
+
+    if [ "$actual" = "$expected" ]; then
+        printf '[PASS] %s\n' "$desc"
+    else
+        printf '[FAIL] %s\n  expected: <%s>\n  actual:   <%s>\n' "$desc" "$expected" "$actual"
+        failures=$((failures + 1))
+    fi
+}
+
+echo "=== 1. Basic Path Operations ==="
+p="/usr/local/bin/app"
+assert_eq "dirname equivalent: \${p%/*}"      "${p%/*}"  "/usr/local/bin"
+assert_eq "Shortest prefix removal: \${p#*/}" "${p#*/}"  "usr/local/bin/app"
+assert_eq "Longest prefix removal: \${p##*/}" "${p##*/}" "app"
+assert_eq "Longest suffix removal: \${p%%/*}" "${p%%/*}" ""
+
+echo ""
+echo "=== 2. Filename and Extension Operations ==="
+f="/var/log/archive.tar.gz"
+base=${f##*/}
+assert_eq "basename equivalent: \${f##*/}"                  "$base"       "archive.tar.gz"
+assert_eq "Shortest suffix (single extension): \${base%.*}" "${base%.*}"  "archive.tar"
+assert_eq "Longest suffix (all extensions): \${base%%.*}"   "${base%%.*}" "archive"
+
+echo ""
+echo "=== 3. Edge Cases: Dotfiles and Extensionless Files ==="
+dotfile="/home/user/.bashrc"
+dotbase=${dotfile##*/}
+assert_eq "Dotfile basename: $dotbase" "$dotbase" ".bashrc"
+assert_eq "Dotfile with %.*: \${dotbase%.*}"   "${dotbase%.*}"  ""
+assert_eq "Dotfile with %%.*: \${dotbase%%.*}" "${dotbase%%.*}" ""
+
+noext="/etc/hosts"
+nobase=${noext##*/}
+assert_eq "Extensionless file with %.*: \${nobase%.*}" "${nobase%.*}" "hosts"
+
+dotdir="/opt/v1.2.3/bin/tool"
+assert_eq "Directory with dots using %/*: \${dotdir%/*}" "${dotdir%/*}" "/opt/v1.2.3/bin"
+
+echo ""
+echo "=== 4. Edge Cases: Root Path, Trailing Slashes, and Consecutive Slashes ==="
+root="/"
+assert_eq "Root '/': \${root#*/}"  "${root#*/}"  ""
+assert_eq "Root '/': \${root##*/}" "${root##*/}" ""
+assert_eq "Root '/': \${root%/*}"  "${root%/*}"  ""
+assert_eq "Root '/': \${root%%/*}" "${root%%/*}" ""
+
+trailing="/usr/local/bin/"
+assert_eq "Trailing '/': \${trailing%/}"   "${trailing%/}"   "/usr/local/bin"
+assert_eq "Trailing '/': \${trailing%/*}"  "${trailing%/*}"  "/usr/local/bin"
+assert_eq "Trailing '/' with ##*/: \${trailing##*/}" "${trailing##*/}" ""
+
+trimmed=${trailing%/}
+assert_eq "##*/ after stripping trailing '/': \${trimmed##*/}" "${trimmed##*/}" "bin"
+
+multi_slash="///a//b///"
+assert_eq "Leading consecutive '/' with #*/: \${multi_slash#*/}"   "${multi_slash#*/}"  "//a//b///"
+assert_eq "Leading consecutive '/' with ##*/: \${multi_slash##*/}" "${multi_slash##*/}" ""
+
+echo ""
+echo "=== 5. Edge Cases: Relative Paths and Current Directory ==="
+rel="src/main.c"
+assert_eq "Relative path #*/: \${rel#*/}"  "${rel#*/}"  "main.c"
+assert_eq "Relative path ##*/: \${rel##*/}" "${rel##*/}" "main.c"
+assert_eq "Relative path %/*: \${rel%/*}"  "${rel%/*}"  "src"
+
+no_slash="README.md"
+assert_eq "No '/' with %/*: \${no_slash%/*}" "${no_slash%/*}" "README.md"
+assert_eq "No '/' with #*/: \${no_slash#*/}" "${no_slash#*/}" "README.md"
+
+echo ""
+echo "=== 6. Edge Cases: Empty Strings, Spaces, and Glob Metacharacters ==="
+empty=""
+assert_eq "Empty string with ##*/: \${empty##*/}" "${empty##*/}" ""
+assert_eq "Empty string with %/*:  \${empty%/*}"  "${empty%/*}"  ""
+
+spaced="/path/with spaces/my file (1).txt"
+assert_eq "Path with spaces ##*/: \${spaced##*/}" "${spaced##*/}" "my file (1).txt"
+assert_eq "Path with spaces %/*:  \${spaced%/*}"  "${spaced%/*}"  "/path/with spaces"
+
+glob_name="/tmp/file*name[1]?.txt"
+glob_base=${glob_name##*/}
+assert_eq "Filename with glob characters: $glob_base" "$glob_base" 'file*name[1]?.txt'
+
+echo ""
+echo "=== 7. Edge Cases: Quoting *, ?, and [ in Patterns for Path Strings ==="
+# --- Quote '*' for literal matching ---
+star_path="/dir*1/sub*2/a*b*c.txt"
+star_base=${star_path##*/}
+assert_eq "Literal '*' shortest prefix removal (#*'*'): \${star_base#*'*'}"  "${star_base#*'*'}"  "b*c.txt"
+assert_eq "Literal '*' longest prefix removal (##*'*'): \${star_base##*'*'}" "${star_base##*'*'}" "c.txt"
+assert_eq "Literal '*' shortest suffix removal (%'*'*): \${star_base%'*'*}"  "${star_base%'*'*}"  "a*b"
+assert_eq "Literal '*' longest suffix removal (%%'*'*): \${star_base%%'*'*}" "${star_base%%'*'*}" "a"
+# Example of quoting literal '*2/' inside the path for prefix removal
+assert_eq "Longest prefix removal with literal '*2/': \${star_path##*'*2/'}"    "${star_path##*'*2/'}" "a*b*c.txt"
+# Comparison: unquoted %* matches shortest suffix (0 chars), while %%* matches longest suffix (empty string)
+assert_eq "[Compare] Unquoted %* shortest match (0 chars): \${star_base%*}"     "${star_base%*}"       "a*b*c.txt"
+assert_eq "[Compare] Unquoted %%* longest match (remove all): \${star_base%%*}" "${star_base%%*}"      ""
+
+# --- Quote '?' for literal matching (v1?2?3.log has single characters between '?', so match with '?') ---
+q_path="/data/v1?2?3.log"
+q_base=${q_path##*/}
+assert_eq "Literal '?' shortest prefix removal (#*'?'): \${q_base#*'?'}"  "${q_base#*'?'}"  "2?3.log"
+assert_eq "Literal '?' longest prefix removal (##*'?'): \${q_base##*'?'}" "${q_base##*'?'}" "3.log"
+assert_eq "Literal '?' shortest suffix removal (%'?'*): \${q_base%'?'*}"  "${q_base%'?'*}"  "v1?2"
+assert_eq "Literal '?' longest suffix removal (%%'?'*): \${q_base%%'?'*}" "${q_base%%'?'*}" "v1"
+# Case for matching consecutive literal '??'
+q2_base="a??b??c.log"
+assert_eq "Consecutive literal '??' shortest prefix (#*'??'): \${q2_base#*'??'}" "${q2_base#*'??'}"   "b??c.log"
+assert_eq "Consecutive literal '??' longest suffix (%%'??'*): \${q2_base%%'??'*}" "${q2_base%%'??'*}" "a"
+# Comparison: unquoted %? removes any single trailing character ('g')
+assert_eq "[Compare] Unquoted %? removes 1 trailing char: \${q_base%?}" "${q_base%?}" "v1?2?3.lo"
+
+# --- Quote '[' for literal matching ---
+br_path="/items/box[10][20].dat"
+br_base=${br_path##*/}
+assert_eq "Literal '[' shortest prefix removal (#*'['): \${br_base#*'['}"  "${br_base#*'['}"      "10][20].dat"
+assert_eq "Literal '[' longest prefix removal (##*'['): \${br_base##*'['}" "${br_base##*'['}"     "20].dat"
+assert_eq "Literal '[' shortest suffix removal (%'['*): \${br_base%'['*}"  "${br_base%'['*}"      "box[10]"
+assert_eq "Literal '[' longest suffix removal (%%'['*): \${br_base%%'['*}" "${br_base%%'['*}"     "box"
+assert_eq "Prefix removal quoting '/box[' in path: \${br_path##*'/box['}"  "${br_path##*'/box['}" "10][20].dat"
+
+# --- Combined example quoting *, ?, and [ ---
+combo="prefix_a*b?c[d].txt"
+assert_eq "Combined quoted suffix removal: \${combo%'*b?c['*}" "${combo%'*b?c['*}" "prefix_a"
+assert_eq "Combined quoted prefix removal: \${combo#*'*b?c['}" "${combo#*'*b?c['}" "d].txt"
+
+echo ""
+echo "=== Results: $((total - failures))/$total passed (failed: $failures) ==="
+PASS=$((PASS + total - failures))
+FAIL=$((FAIL + failures))
