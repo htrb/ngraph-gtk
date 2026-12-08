@@ -2342,8 +2342,8 @@ n_strlen(const char *str)
 static int
 expand_braced_special(struct nshell *nshell, struct expand_context *cx, int vlen)
 {
-  char *name, buf[32], *endptr;
   int num, len;
+  char *name, buf[INT_BUF_SIZE(len)], *endptr;
 
   name = cx->name;
   switch (name[0]) {
@@ -2379,9 +2379,8 @@ expand_braced_special(struct nshell *nshell, struct expand_context *cx, int vlen
     return 0;
   }
 
-  char result[INT_BUF_SIZE(len)];
-  snprintf (result, sizeof(result), "%d", len);
-  if (append_quoted(nshell, result, *cx->quote, cx->s) < 0) return -1;
+  snprintf (buf, sizeof(buf), "%d", len);
+  if (append_quoted(nshell, buf, *cx->quote, cx->s) < 0) return -1;
 
   return 1;
 }
