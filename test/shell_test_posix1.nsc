@@ -34,6 +34,15 @@ assert_result "2-2. \$() inside double quotes" "$res2_2" "("
 res2_3="$(echo '"hello"')"
 assert_result "2-3. Double quotes within single quotes inside \$()" "$res2_3" '"hello"'
 
+res2_4=`echo "("`
+assert_result "2-4. \`\` outside of quotes" "$res2_4" "("
+
+res2_5="`echo "("`"
+assert_result "2-5. \`\` inside double quotes" "$res2_5" "("
+
+res2_6="`echo '"hello"'`"
+assert_result "2-6. Double quotes within single quotes inside \`\`" "$res2_6" '"hello"'
+
 # ---------------------------------------------------------
 # Test 3: パラメータ展開（波カッコ）との複合テスト
 A="val"
@@ -57,6 +66,12 @@ assert_result "4-1. Trimming newlines (removing only trailing ones)" "$res4_1" "
 res4_2="[$(true)]"
 assert_result "4-2. Command with empty output" "$res4_2" "[]"
 
+res4_3="[`printf "abc\n\ndef"`]"
+assert_result "4-3. Trimming newlines (removing only trailing ones)" "$res4_3" "$expected_res4_1"
+
+res4_4="[`true`]"
+assert_result "4-4. Command with empty output" "$res4_4" "[]"
+
 # ---------------------------------------------------------
 # Test 5: クォートの独立性（独立したクォート空間）
 res5_1='$(echo "text")'
@@ -64,6 +79,12 @@ assert_result "5-1. Outer single quotes (disabling expansion)" "$res5_1" '$(echo
 
 res5_2="$(echo 'text')"
 assert_result "5-2. \$() expansion within outer double quotes" "$res5_2" "text"
+
+res5_3='`echo "text"`'
+assert_result "5-3. Outer single quotes (disabling expansion)" "$res5_3" '`echo "text"`'
+
+res5_4="`echo 'text'`"
+assert_result "5-4. \`\` expansion within outer double quotes" "$res5_4" "text"
 
 # ---------------------------------------------------------
 # Test 6: エスケープ文字との組み合わせ
@@ -74,13 +95,26 @@ res6_2="$(printf '\\\\')"
 expected_res6_2=$(printf '\\\\')
 assert_result "6-2. Escaped backslash inside \$()" "$res6_2" "$expected_res6_2"
 
+res6_3="\`echo \"escaped\"\`"
+assert_result "6-3. Escaping the \$ symbol" "$res6_3" '`echo "escaped"`'
+
+res6_4="`printf '\\\\'`"
+expected_res6_4='\'
+assert_result "6-4. Escaped backslash inside \$()" "$res6_4" "$expected_res6_4"
+
 # ---------------------------------------------------------
 # Test 7: コメント・複数行を含む処理
 res7="$(
   # ここはコメント
   echo hello
 )"
-assert_result "7. Multiple lines and comments" "$res7" "hello"
+assert_result "7-1. Multiple lines and comments" "$res7" "hello"
+
+res7="`
+  # ここはコメント
+  echo hello
+`"
+assert_result "7-2. Multiple lines and comments" "$res7" "hello"
 
 PASS=$(($PASS + $success_count))
 FAIL=$(($FAIL + $failure_count))
