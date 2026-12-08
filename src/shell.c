@@ -1119,7 +1119,15 @@ getfunc(struct nshell *nshell,const char *name)
 int
 is_dq_special(int ch)
 {
-  return (strchr("\"\\`$", ch) != NULL);
+  switch (ch) {
+  case '"':
+  case '\\':
+  case '`':
+  case '$':
+  case '\0': /* for line continuation */
+    return TRUE;
+  }
+  return FALSE;
 }
 
 static int
