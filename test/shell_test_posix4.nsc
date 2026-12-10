@@ -43,6 +43,10 @@ assert_match "apple" "\$VAR_A" "$res"
 case "banana" in $VAR_A) res="MATCH" ;; *) res="NOMATCH" ;; esac
 assert_nomatch "banana" "\$VAR_A" "$res"
 
+VAR_A='"'
+case "$VAR_A" in *["'"]*) res="MATCH" ;; *) res="NOMATCH" ;;  esac
+assert_nomatch '"' "\$VAR_A" "$res"
+
 # ----------------------------------------------------
 # 2. 複雑なパラメータ展開
 # ----------------------------------------------------
@@ -120,13 +124,22 @@ case "|" in \|) res="MATCH" ;; *) res="NOMATCH" ;; esac
 assert_match "|" "escaped pipe \\|" "$res"
 
 # ----------------------------------------------------
-# 10. ダブルクォーテーション（""）内での \ の挙動
+# 10-1. ダブルクォーテーション（""）内での \ の挙動
 # ----------------------------------------------------
 case '$VAR_A' in "\$VAR_A") res="MATCH" ;; *) res="NOMATCH" ;; esac
 assert_match '$VAR_A' "\"\\\$VAR_A\" (inside double quotes)" "$res"
 
 case '\a' in "\a") res="MATCH" ;; *) res="NOMATCH" ;; esac
-assert_match '\\a' "\"\\a\" (inside double quotes)" "$res"
+assert_match '\a' "\"\\a\" (inside double quotes)" "$res"
+
+case '\a' in "\\a") res="MATCH" ;; *) res="NOMATCH" ;; esac
+assert_match '\a' "\"\\a\" (inside double quotes)" "$res"
+
+# ----------------------------------------------------
+# 10-2. シングルクォーテーション（''）内での \ の挙動
+# ----------------------------------------------------
+case "\a" in '\a') res="MATCH" ;; *) res="NOMATCH" ;; esac
+assert_match '\a' "\"\\a\" (inside single quotes)" "$res"
 
 # ----------------------------------------------------
 # 11. 変数展開「後」の文字列に含まれる \ の扱い（正しいPOSIX挙動版）
@@ -138,7 +151,7 @@ ESC_WILD='\*'
 
 # 「\anything」にはマッチしない（* のみにマッチするため）
 case '\anything' in $ESC_WILD) res="MATCH" ;; *) res="NOMATCH" ;; esac
-assert_nomatch '\\anything' "\$ESC_WILD  (after expansion)" "$res"
+assert_nomatch '\anything' "\$ESC_WILD  (after expansion)" "$res"
 
 # 「any_string」にもマッチしない
 case "any_string" in $ESC_WILD) res="MATCH" ;; *) res="NOMATCH" ;; esac
