@@ -4961,7 +4961,13 @@ cmdexec_handle_case_compare (struct nshell *nshell, struct prmlist *prm, const c
       g_free (estr);
       return -1;
     }
-    wordunsplit(estr);
+    char *tmp = unquotation_escape(estr);
+    g_free(estr);
+    if (tmp == NULL) {
+      sherror(ERRMEMORY);
+      return -1;
+    }
+    estr = tmp;
 
     if (wildmatch(estr, pat, 0)) {
       g_free (estr);
