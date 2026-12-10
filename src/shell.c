@@ -2190,6 +2190,27 @@ unquotation_escape(char *s)
   return snew;
 }
 
+static int
+expand_modifier_common (struct nshell *nshell, struct expand_context *cx, char **c1, char **c2)
+{
+  char *tmp;
+
+  tmp = expand(nshell, g_string_get_string(cx->param_buf), &cx->quote2, &cx->bquote2, TRUE);
+  if (tmp == NULL) return -1;
+
+  *c1 = unquotation_escape(tmp);
+  g_free(tmp);
+  if (*c1 == NULL) return -1;
+
+  *c2 = g_strdup(cx->val);
+  if (*c2 == NULL) {
+    g_free(*c1);
+    return -1;
+  }
+
+  return strlen(*c2);
+}
+
 static char *
 expand_modifier_prefix (struct nshell *nshell, struct expand_context *cx)
 {
