@@ -2250,15 +2250,10 @@ expand_modifier_prefix (struct nshell *nshell, struct expand_context *cx)
 static char *
 expand_modifier_suffix (struct nshell *nshell, struct expand_context *cx)
 {
-  char *c1 = NULL;
-  char *c2;
+  char *c1, *c2;
   int k, len;
-  if ((c2=g_strdup(cx->val))==NULL) return NULL;
-  if ((c1=expand(nshell,g_string_get_string(cx->param_buf),&cx->quote2,&cx->bquote2,TRUE))==NULL) {
-    g_free(c2);
-    return NULL;
-  }
-  len = strlen(c2);
+  len = expand_modifier_common (nshell, cx, &c1, &c2);
+  if (len < 0) return NULL;
   if (cx->valf2=='%') {
     for (k = 0; k <= len - 1; k++) {
       if (wildmatch(c1,c2+k,WILD_PATHNAME)) break;
