@@ -2126,6 +2126,71 @@ expand_modifier_default(struct nshell *nshell, struct expand_context *cx, char *
 }
 
 static char *
+unquotation_escape(char *s)
+{
+  int escape,quote,i,j;
+  char *snew,*po;
+
+  snew = g_malloc(strlen(s) * 2 + 1);
+  if (snew == NULL) return NULL;
+  po = s;
+  escape = FALSE;
+  quote = '\0';
+
+  j = 0;
+  for (i = 0; po[i]; i++) {
+    if (escape) {
+      escape = FALSE;
+      snew[j++] = po[i];
+      continue;
+    }
+    switch (po[i]) {
+    case '\\':
+      if ((quote == '"') && po[i + 1] && (strchr("\"'$", po[i + 1]))) {
+	escape=TRUE;
+	break;
+      }
+      if ((quote == '"') && (po[i + 1] == '\\')) {
+	escape=TRUE;
+      } else if (quote) {
+	snew[j++] = '\\';
+      }
+      snew[j++] = po[i];
+      break;
+    case '[':
+    case '*':
+    case '?':
+      if (quote) {
+	snew[j++] = '\\';
+      }
+      snew[j++] = po[i];
+      break;
+    case 0x02:
+      escape = TRUE;
+      break;
+    case 0x01:
+      snew[j++] = ' ';
+      break;
+    case '"':
+    case '\'':
+      if (quote == po[i]) {
+	quote = '\0';
+      } else if (quote == '\0') {
+	quote = po[i];
+      } else {
+	snew[j++] = po[i];
+      }
+      break;
+    default:
+      snew[j++] = po[i];
+    }
+  }
+
+  snew[j]='\0';
+  return snew;
+}
+
+static char *
 expand_modifier_prefix (struct nshell *nshell, struct expand_context *cx)
 {
   char *c1 = NULL;
