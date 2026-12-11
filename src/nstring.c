@@ -234,15 +234,23 @@ check_range(unsigned char sch, const char **p_patpo)
   patpo++;
   if (*patpo == '\0') return -1;
   while (*patpo != '\0') {
+    if (escape) {
+      if (! match && *patpo == sch) {
+        match = TRUE;
+      }
+      patpo++;
+      escape = FALSE;
+      continue;
+    }
     if (*patpo == '\\') {
       escape = TRUE;
       patpo++;
       continue;
     }
-    if (! escape && patpo[1] == '-' && patpo[2] != '\0' && patpo[2] != ']') {
+    if (patpo[1] == '-' && patpo[2] != '\0' && patpo[2] != ']') {
       unsigned char start, end;
       start = *patpo;
-      if (patpo[2] == '\\' && patpo[3] != '\0' && patpo[3] != ']') {
+      if (patpo[2] == '\\' && patpo[3] != '\0') {
         end = patpo[3];
         patpo += 4;
       } else {
@@ -258,7 +266,6 @@ check_range(unsigned char sch, const char **p_patpo)
       }
       patpo++;
     }
-    escape = FALSE;
     if (*patpo == ']') break;
   }
   if (*patpo == '\0') return -1;
