@@ -117,7 +117,8 @@ eval_primary(ShellArithmeticContext *ctx, char **pvar_name)
   } else {
     printfstderr("sh: syntax error: operand expected\n");
     ctx->err = TRUE;
-  }  return 0;
+  }
+  return 0;
 }
 
 static int
