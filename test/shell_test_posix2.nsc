@@ -94,6 +94,7 @@ assert_eval "0 ? 50 : 100" "100" "Ternary false condition"
 
 # 9. Assignment Operators (Right-associativity)
 assert_eval "x = 5" "5" "Simple assignment"
+assert_eval "a = b = c = 2 * 3 + 4, a + b + c" "30" "Multiple assignment"
 assert_eval "x += 5" "10" "Addition assignment (x is now 10)"
 assert_eval "x -= 3" "7" "Subtraction assignment (x is now 7)"
 assert_eval "x *= 3" "21" "Subtraction assignment (x is now 21)"
