@@ -2163,6 +2163,9 @@ unquotation_escape(char *s)
       break;
     case 0x02:
       escape = TRUE;
+      if ((quote == '"') && (po[i + 1] == '\\')) {
+	snew[j++] = '\\';
+      }
       break;
     case 0x01:
       snew[j++] = ' ';
