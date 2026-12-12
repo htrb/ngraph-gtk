@@ -1616,17 +1616,14 @@ quotation(struct nshell *nshell,const char *s,int quote)
   char *snew,*ifs;
 
   ifs=getval(nshell,"IFS");
-  num=0;
-  // NOTE: Keep "\"\\'$" here. Do not add backtick ('`') to avoid unintended
-  // side effects, as the current behavior works correctly for quotation prep
-  for (i=0;s[i]!='\0';i++) if (strchr("\"\\'$",s[i])!=NULL) num++;
-  if ((snew=g_malloc(strlen(s)+num+1))==NULL) return NULL;
+  num=strlen(s);
+  if ((snew=g_malloc(num*2+1))==NULL) return NULL;
   j=0;
   for (i=0;s[i]!='\0';i++) {
     if ((quote!='"') && (ifs!=NULL) && (ifs[0]!='\0')
     && (strchr(ifs,s[i])!=NULL)) snew[j++]=(char )0x01;
     else {
-      if (strchr("\"\\'$",s[i])!=NULL) snew[j++]=(char )0x02;
+      if (is_dq_special(s[i])) snew[j++]=(char )0x02;
       snew[j++]=s[i];
     }
   }
@@ -1660,7 +1657,7 @@ unquotation(char *s,int *quoted)
       snew[j++]=po[i];
     } else if (po[i]=='\\') {
       if (!quote
-	  || ((quote=='"') && (strchr("\"\\'$",po[i+1])!=NULL))) {
+	  || ((quote=='"') && (is_dq_special(po[i+1])))) {
 	escape=TRUE;
 	if (quoted) *quoted=TRUE;		/* for Backslash-escaped here-document delimiter */
       } else snew[j++]=po[i];
@@ -2145,7 +2142,7 @@ unquotation_escape(char *s)
     }
     switch (po[i]) {
     case '\\':
-      if ((quote == '"') && po[i + 1] && (strchr("\"'$", po[i + 1]))) {
+      if ((quote == '"') && po[i + 1] && po[i + 1] != '\\' && is_dq_special(po[i + 1])) {
 	escape=TRUE;
 	break;
       }
