@@ -1638,7 +1638,7 @@ quotation(struct nshell *nshell,const char *s,int quote)
  * @brief Removes quotes, handles escapes, and unescapes special control characters from a string.
  *
  * @param s The input string to process.
- * @param quoted Pointer to an integer set to TRUE if quotes were found, FALSE otherwise.
+ * @param quoted Pointer to an integer set to TRUE if quotes were found, FALSE otherwise. can be NULL.
  * @return char* A newly allocated string with quotes removed, or NULL on failure.
  */
 static char *
@@ -1648,7 +1648,7 @@ unquotation(char *s,int *quoted)
   char *snew,*po;
 
   if ((snew=g_malloc(strlen(s)+1))==NULL) return NULL;
-  *quoted=FALSE;
+  if (quoted) *quoted=FALSE;
   po=s;
   escape=FALSE;
   quote='\0';
@@ -1662,7 +1662,7 @@ unquotation(char *s,int *quoted)
       if (!quote
 	  || ((quote=='"') && (strchr("\"\\'$",po[i+1])!=NULL))) {
 	escape=TRUE;
-	*quoted=TRUE;		/* for Backslash-escaped here-document delimiter */
+	if (quoted) *quoted=TRUE;		/* for Backslash-escaped here-document delimiter */
       } else snew[j++]=po[i];
     } else if (po[i]==(char )0x02) escape=TRUE;
     else if (po[i]==(char )0x01) snew[j++]=' ';
@@ -1671,7 +1671,7 @@ unquotation(char *s,int *quoted)
       else snew[j++]=po[i];
     } else if (po[i]=='\'' || po[i]=='"') {
       quote=po[i];
-      *quoted=TRUE;
+      if (quoted)*quoted=TRUE;
     } else snew[j++]=po[i];
   }
 
@@ -2048,8 +2048,8 @@ expand_object_replacement (struct nshell *nshell, struct expand_context *cx)
   char *tmp, *tmp2;
   struct narray *sarray;
   char **sdata;
-  int snum, dummy;
-  if ((tmp=unquotation(g_string_get_string(cx->param_buf),&dummy))==NULL) return -1;
+  int snum;
+  if ((tmp=unquotation(g_string_get_string(cx->param_buf),NULL))==NULL) return -1;
   if (cx->param_buf) g_string_free(cx->param_buf, TRUE);
   cx->param_buf=NULL;
   tmp2 = g_strdup_printf("%s:%s", cx->name, tmp);
@@ -2073,7 +2073,6 @@ expand_object_replacement (struct nshell *nshell, struct expand_context *cx)
 static int
 expand_modifier_default(struct nshell *nshell, struct expand_context *cx, char **str)
 {
-  int dummy;
   char *c1 = NULL, *c2;
   if ((cx->val!=NULL) && ((cx->valf2!=':') || (cx->val[0]!='\0'))) {
     switch (cx->valf) {
@@ -2104,7 +2103,7 @@ expand_modifier_default(struct nshell *nshell, struct expand_context *cx, char *
   case '=':
     if (cx->param_buf) g_string_free(cx->param_buf, TRUE);
     cx->param_buf = NULL;
-    c2 = unquotation(c1,&dummy);
+    c2 = unquotation(c1,NULL);
     if (c2 == NULL) {
       g_free (c1);
       return -1;
