@@ -45,7 +45,28 @@ assert_nomatch "banana" "\$VAR_A" "$res"
 
 VAR_A='"'
 case "$VAR_A" in *["'"]*) res="MATCH" ;; *) res="NOMATCH" ;;  esac
-assert_nomatch '"' "\$VAR_A" "$res"
+assert_nomatch "$VAR_A" "'" "$res"
+
+VAR_A='`'
+case "$VAR_A" in *["\`"]*) res="MATCH" ;; *) res="NOMATCH" ;;  esac
+assert_match "$VAR_A" '*[`]*' "$res"
+
+VAR_A='\'
+case "$VAR_A" in *["\`"]*) res="MATCH" ;; *) res="NOMATCH" ;;  esac
+assert_nomatch "$VAR_A" '*[`]*' "$res"
+
+VAR_A='\'
+case "$VAR_A" in ["\'"]) res="MATCH" ;; *) res="NOMATCH" ;;  esac
+assert_match "$VAR_A" "[\']" "$res"
+
+VAR_A='\'"'"'*'
+case "$VAR_A" in "\'*") res="MATCH" ;; *) res="NOMATCH" ;;  esac
+assert_match "$VAR_A" "\'*" "$res"
+
+VAR_A=']'
+case "$VAR_A" in [A-\]b]) res="MATCH" ;; *) res="NOMATCH" ;;  esac
+assert_match "$VAR_A" "[A-]b]" "$res"
+
 
 # ----------------------------------------------------
 # 2. 複雑なパラメータ展開
