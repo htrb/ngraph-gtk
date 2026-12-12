@@ -12,7 +12,7 @@ show_result() {
 }
 
 show_result_val() {
-    if [ `iexpr "EQ($2, $3, 14)"` = "1" ]
+    if [ $(iexpr "EQ($2, $3, 14)") = "1" ]
     then
 	echo "OK. ($1)"
     else
@@ -86,7 +86,7 @@ avg="${file::davy}"
 sig="${file::dsigy}"
 min="${file::dminy}"
 max="${file::dmaxy}"
-rms=`dexpr "sqrt($sig^2+$avg^2)"`
+rms=$(dexpr "sqrt($sig^2+$avg^2)")
 del file
 
 s="${iarray::sum}"

@@ -13,7 +13,7 @@ show_result() {
 
 check_match() {
     n=${regexp::num}
-    m=`object sarray -instance`
+    m=$(object sarray -instance)
     show_result "num" "$n" "$m"
 
     for i in ${regexp::seq}

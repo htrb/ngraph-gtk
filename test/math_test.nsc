@@ -19,13 +19,13 @@ while [ -n "$1" ]
 do
     io::open "$1"
 
-    while l=`get io -field gets`
+    while l=$(get io -field gets)
     do
 	eqn=${l%#*}
-	val=`check_val ${l##*#}`
+	val=$(check_val ${l##*#})
 
-	RESULT=`dexpr "$eqn"`
-	RESULT=`check_val $RESULT`
+	RESULT=$(dexpr "$eqn")
+	RESULT=$(check_val $RESULT)
 
 	if [ "$RESULT" != "$val" ]
 	then
@@ -33,7 +33,7 @@ do
 	    echo error "$eqn"
 	    echo '    expected:' "$val"
 	    echo '      result:' "$RESULT"
-	    echo '  difference:' `dexpr $RESULT-$val`
+	    echo '  difference:' $(dexpr $RESULT-$val)
 	    STATUS=1
 	else
 	    echo "OK. ($eqn)"
