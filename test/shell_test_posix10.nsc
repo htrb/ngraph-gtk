@@ -29,27 +29,27 @@ t_star_argv() {
   done
 }
 
-assert_result '--- 1-1. leading empty arg ($@) ---' "$(t_argv "" 1 2)" "argc=3 [] [1] [2]"
-assert_result '--- 1-2. leading empty arg ($*) ---' "$(t_star_argv "" 1 2)" "star_argc=3 star=[ 1 2]"
+assert_result '1-1. leading empty arg ($@)' "$(t_argv "" 1 2)" "argc=3 [] [1] [2]"
+assert_result '1-2. leading empty arg ($*)' "$(t_star_argv "" 1 2)" "star_argc=3 star=[ 1 2]"
 
-assert_result '--- 2-1. middle empty arg ($@) ---' "$(t_argv 1 "" 2)" "argc=3 [1] [] [2]"
-assert_result '--- 2-2. middle empty arg ($*) ---' "$(t_star_argv 1 "" 2)" "star_argc=3 star=[1  2]"
+assert_result '2-1. middle empty arg ($@)' "$(t_argv 1 "" 2)" "argc=3 [1] [] [2]"
+assert_result '2-2. middle empty arg ($*)' "$(t_star_argv 1 "" 2)" "star_argc=3 star=[1  2]"
 
-assert_result '--- 3-1. trailing empty arg ($@) ---' "$(t_argv 1 2 "")" "argc=3 [1] [2] []"
-assert_result '--- 3-2. trailing empty arg ($*) ---' "$(t_star_argv 1 2 "")" "star_argc=3 star=[1 2 ]"
+assert_result '3-1. trailing empty arg ($@)' "$(t_argv 1 2 "")" "argc=3 [1] [2] []"
+assert_result '3-2. trailing empty arg ($*)' "$(t_star_argv 1 2 "")" "star_argc=3 star=[1 2 ]"
 
-assert_result '--- 4-1. multiple empty args ($@) ---' "$(t_argv 1 "" "")" "argc=3 [1] [] []"
-assert_result '--- 4-2. multiple empty args ($*) ---' "$(t_star_argv 1 "" "")" "star_argc=3 star=[1  ]"
+assert_result '4-1. multiple empty args ($@)' "$(t_argv 1 "" "")" "argc=3 [1] [] []"
+assert_result '4-2. multiple empty args ($*)' "$(t_star_argv 1 "" "")" "star_argc=3 star=[1  ]"
 
-assert_result '--- 5-1. single empty arg ($@) ---' "$(t_argv "")" "argc=1 []"
-assert_result '--- 5-2. single empty arg ($*) ---' "$(t_star_argv "")" "star_argc=1 star=[]"
+assert_result '5-1. single empty arg ($@)' "$(t_argv "")" "argc=1 []"
+assert_result '5-2. single empty arg ($*)' "$(t_star_argv "")" "star_argc=1 star=[]"
 
-assert_result '--- 6-1. zero args ($@) ---' "$(t_argv)" "argc=0"
-assert_result '--- 6-2. zero args ($*) ---' "$(t_star_argv)" "star_argc=0 star=[]"
+assert_result '6-1. zero args ($@)' "$(t_argv)" "argc=0"
+assert_result '6-2. zero args ($*)' "$(t_star_argv)" "star_argc=0 star=[]"
 
 a=""
-assert_result '--- 8-1. quoted vs unquoted empty variable ($@) ---' "$(t_argv "$a" 1)" "argc=2 [] [1]"
-assert_result '--- 8-2. quoted vs unquoted empty variable ($*) ---' "$(t_argv $a 1)" "argc=1 [1]"
+assert_result '8-1. quoted vs unquoted empty variable ($@)' "$(t_argv "$a" 1)" "argc=2 [] [1]"
+assert_result '8-2. quoted vs unquoted empty variable ($*)' "$(t_argv $a 1)" "argc=1 [1]"
 
 t_mixed() {
   echo "argc=$#"
@@ -58,11 +58,11 @@ t_mixed() {
   done
 }
 
-assert_result "--- 9-1. mixed string with $@ (0 args) ---" "$(t_mixed)" "argc=0
+assert_result '9-1. mixed string with $@ (0 args)' "$(t_mixed)" "argc=0
 [prefix-]
 [--suffix]"
 
-assert_result "--- 9-2. mixed string with $@ (2 args) ---" "$(t_mixed a b)" "argc=2
+assert_result '9-2. mixed string with $@ (2 args)' "$(t_mixed a b)" "argc=2
 [prefix-a]
 [b]
 [-a]
@@ -75,11 +75,11 @@ t_mixed_star() {
   done
 }
 
-assert_result "--- 9-3. mixed string with $* (0 args) ---" "$(t_mixed_star)" "argc=0
+assert_result '9-3. mixed string with $* (0 args)' "$(t_mixed_star)" "argc=0
 [prefix-]
 [--suffix]"
 
-assert_result "--- 9-4. mixed string with $* (2 args) ---" "$(t_mixed_star a b)" "argc=2
+assert_result '9-4. mixed string with $* (2 args)' "$(t_mixed_star a b)" "argc=2
 [prefix-a b]
 [-a b-suffix]"
 
