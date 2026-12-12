@@ -1623,7 +1623,7 @@ quotation(struct nshell *nshell,const char *s,int quote)
     if ((quote!='"') && (ifs!=NULL) && (ifs[0]!='\0')
     && (strchr(ifs,s[i])!=NULL)) snew[j++]=(char )0x01;
     else {
-      if (is_dq_special(s[i])) snew[j++]=(char )0x02;
+      if (strchr("\"\\'$",s[i])) snew[j++]=(char )0x02; /* escape for fnexpand */
       snew[j++]=s[i];
     }
   }
