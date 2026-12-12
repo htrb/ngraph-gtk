@@ -67,10 +67,7 @@ check_var_name(ShellArithmeticContext *ctx, char **pvar_name)
   }
   size_t len = ctx->src - start;
 
-  char *var_name = g_malloc(len + 1);
-  memcpy(var_name, start, len);
-  var_name[len] = '\0';
-
+  char *var_name = g_strndup(start, len);
   long long val = get_shell_var(ctx, var_name);
 
   if (pvar_name) {
