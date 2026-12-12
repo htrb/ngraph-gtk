@@ -82,6 +82,12 @@ obj_load_config(struct objlist *obj, N_VALUE *inst, char *title, NHASH hash)
 	_putobj(obj, cfg->name, inst, f1);
 	break;
       case OBJ_CONFIG_TYPE_STYLE:
+	_getobj(obj, tok, inst, &iarray);
+	if (iarray) {
+	  arrayfree(iarray);
+	  iarray = NULL;
+	  _putobj(obj, tok, inst, iarray);
+	}
 	iarray = arraynew(sizeof(int));
 	if (iarray) {
 	  while ((f1 = getitok2(&s2, &len, " \t,")) != NULL) {
