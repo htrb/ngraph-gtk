@@ -89,7 +89,7 @@ eval_primary(ShellArithmeticContext *ctx, char **pvar_name)
 {
   char *endptr;
 
-  if (pvar_name) *pvar_name = NULL;
+  if (pvar_name) clear_var_name(pvar_name);
   skip_whitespace(ctx);
 
   if (ctx->src[0] == '(') {
@@ -170,6 +170,7 @@ eval_unary(ShellArithmeticContext *ctx, char ** var_name)
 
     if (!local_var) {
       printfstderr("sh: lvalue required...\n");
+      clear_var_name(var_name);
       ctx->err = TRUE;
       return 0;
     }
@@ -188,6 +189,7 @@ eval_unary(ShellArithmeticContext *ctx, char ** var_name)
 
     if (!local_var) {
       printfstderr("sh: lvalue required...\n");
+      clear_var_name(var_name);
       ctx->err = TRUE;
       return 0;
     }
@@ -243,6 +245,7 @@ eval_pow(ShellArithmeticContext *ctx, char ** var_name)
     if (rv < 0) {
       if (!ctx->skip) {
         printfstderr("sh: arithmetic exception: exponent less than 0 (%ld)\n", rv);
+	clear_var_name(var_name);
         ctx->err = TRUE;
       }
       return 0;
@@ -541,17 +544,18 @@ eval_conditional(ShellArithmeticContext *ctx, char **var_name)
         printfstderr("sh: lvalue required... %s\n", ctx->src - sizeof(STR(ope))); \
         ctx->err = TRUE;						\
         return 0;							\
-      }								\
+      }									\
       long long rhs_val = eval_assign(ctx);				\
-      if (check_zero && rhs_val == 0) {				\
+      if (check_zero && rhs_val == 0) {					\
         if (!ctx->skip) {						\
+	  clear_var_name(&var_name);					\
           printfstderr("sh: arithmetic exception: division by zero\n"); \
           ctx->err = TRUE;						\
         }								\
         return 0;							\
-      }								\
+      }									\
       long long new_val = lhs_val ope rhs_val;				\
-      update_shell_var(ctx, var_name, new_val);			\
+      update_shell_var(ctx, var_name, new_val);				\
       clear_var_name(&var_name);					\
       return new_val;							\
     }									\
