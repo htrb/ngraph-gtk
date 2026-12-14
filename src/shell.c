@@ -1656,8 +1656,7 @@ unquotation(char *s,int *quoted)
       escape=FALSE;
       snew[j++]=po[i];
     } else if (po[i]=='\\') {
-      if (!quote
-	  || ((quote=='"') && (is_dq_special(po[i+1])))) {
+      if (check_quote(quote, po[i+1])) {
 	escape=TRUE;
 	if (quoted) *quoted=TRUE;		/* for Backslash-escaped here-document delimiter */
       } else snew[j++]=po[i];
