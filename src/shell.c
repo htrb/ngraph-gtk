@@ -1139,7 +1139,9 @@ check_quote(int quote, int ch)
 static int
 check_quote_bquote(int quote, int bquote, int ch)
 {
-  return (!quote || ((quote == '"' || bquote) && is_dq_special(ch)));
+  if (!quote && !bquote) return TRUE;
+  if (quote == '"' || bquote) return is_dq_special(ch);
+  return FALSE;
 }
 
 static int find_matching_brace(const char *po);
