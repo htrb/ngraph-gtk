@@ -1925,7 +1925,13 @@ expand_arithmetic (struct nshell *nshell, struct expand_context *cx, char *str, 
     sherror(ERRUEXPEOF);
     return -1;
   }
-  wordunsplit(eq_str);
+  char *tmp = unquotation(eq_str, NULL);
+  g_free (eq_str);
+  if (tmp == NULL) {
+    sherror(ERRMEMORY);
+    return -1;
+  }
+  eq_str = tmp;
 
   ShellArithmeticContext ctx;
   ctx.src = eq_str;
