@@ -203,7 +203,7 @@ static int Interrupted = FALSE;
 static int storeshhandle(struct nshell *nshell,int fd, char **readbuf,int *readbyte,int *readpo);
 static void restoreshhandle(struct nshell *nshell,int fd, char *readbuf,int readbyte,int readpo);
 static int cmdexec(struct nshell *nshell,struct cmdlist *cmdroot,int namedfunc);
-static char *expand(struct nshell *nshell,const char *str,int *quote,int *bquote, int ifsexp);
+static char *expand(struct nshell *nshell,const char *str,int *quote,int *bquote, int ifsexp, int force_quote);
 
 typedef struct {
   int sleep;
@@ -1822,6 +1822,7 @@ struct expand_context {
   int *quote, quote2;
   int *bquote, bquote2;
   int escape;
+  int force_quote;
   GString *cmd_buf;			/* command substitution */
   GString *param_buf;			/* parameter expansion */
   char *name, *val, valf, valf2;
@@ -1829,14 +1830,17 @@ struct expand_context {
   int skip_next_dquote;
 };
 
+#define CHECK_FORCE_QUOTE(cx) ((*(cx)->quote == '\0' && (cx)->force_quote) ? '"' : *(cx)->quote)
+
 static int
-append_quoted(struct nshell *nshell, const char *str, int quote, GString *gstr)
+append_quoted(struct nshell *nshell, const char *str, struct expand_context *cx)
 {
   char *c1;
+  int quote = CHECK_FORCE_QUOTE(cx);
   c1 = quotation(nshell, str, quote);
   if (c1 == NULL) return -1;
 
-  g_string_append(gstr, c1);
+  g_string_append(cx->s, c1);
   g_free(c1);
   return 0;
 }
@@ -1888,7 +1892,7 @@ expand_command(struct nshell *nshell, struct expand_context *cx, const char *cmd
   for (j=n-1;(j>=0) && (buf->str[j]=='\n');j--);
 #endif
   g_string_truncate(buf, j+1);
-  if (append_quoted(nshell, buf->str, *cx->quote, cx->s) < 0) goto errexit;
+  if (append_quoted(nshell, buf->str, cx) < 0) goto errexit;
   ret = 0;
 
  errexit:
@@ -1909,7 +1913,7 @@ expand_arithmetic (struct nshell *nshell, struct expand_context *cx, char *str, 
 
   quote='\0';
   bquote='\0';
-  char *eq_str = expand(nshell, str + 1, &quote, &bquote, FALSE);
+  char *eq_str = expand(nshell, str + 1, &quote, &bquote, FALSE, FALSE);
   if (eq_str == NULL) {
     sherror(ERRMEMORY);
     return -1;
@@ -1932,7 +1936,7 @@ expand_arithmetic (struct nshell *nshell, struct expand_context *cx, char *str, 
 
   char result[INT_BUF_SIZE(val)];
   snprintf(result, sizeof(result), "%lld", val);
-  if (append_quoted(nshell, result, *cx->quote, cx->s) < 0) return -1 ;
+  if (append_quoted(nshell, result, cx) < 0) return -1 ;
 
   return 1;
 }
@@ -2057,7 +2061,7 @@ expand_object_replacement (struct nshell *nshell, struct expand_context *cx)
   sdata=arraydata(sarray);
   snum=arraynum(sarray);
   for (int j=0;j<snum;j++) {
-    if (append_quoted(nshell, sdata[j], *cx->quote, cx->s) < 0) {
+    if (append_quoted(nshell, sdata[j], cx) < 0) {
       arrayfree2(sarray);
       return -1;
     }
@@ -2078,7 +2082,7 @@ expand_modifier_default(struct nshell *nshell, struct expand_context *cx, char *
       c1 = quotation(nshell,cx->val,cx->quote2);
       break;
     case '+':
-      c1 = expand(nshell,g_string_get_string(cx->param_buf),&cx->quote2,&cx->bquote2,TRUE);
+      c1 = expand(nshell,g_string_get_string(cx->param_buf),&cx->quote2,&cx->bquote2,TRUE, FALSE);
       break;
     }
     *str = c1;
@@ -2090,7 +2094,7 @@ expand_modifier_default(struct nshell *nshell, struct expand_context *cx, char *
     return 0;
   }
 
-  c1 = expand(nshell,g_string_get_string(cx->param_buf),&cx->quote2,&cx->bquote2,TRUE);
+  c1 = expand(nshell,g_string_get_string(cx->param_buf),&cx->quote2,&cx->bquote2,TRUE, FALSE);
   if (c1 == NULL) {
     return -1;
   }
@@ -2193,7 +2197,7 @@ expand_modifier_common (struct nshell *nshell, struct expand_context *cx, char *
 {
   char *tmp;
 
-  tmp = expand(nshell, g_string_get_string(cx->param_buf), &cx->quote2, &cx->bquote2, TRUE);
+  tmp = expand(nshell, g_string_get_string(cx->param_buf), &cx->quote2, &cx->bquote2, TRUE, FALSE);
   if (tmp == NULL) return -1;
 
   *c1 = unquotation_escape(tmp);
@@ -2315,7 +2319,7 @@ static int
 expand_positional_main(struct nshell *nshell, struct expand_context *cx, int num)
 {
   if (num<nshell->argc) {
-    if (append_quoted(nshell, (nshell->argv)[num], *cx->quote, cx->s) < 0) return -1;
+    if (append_quoted(nshell, (nshell->argv)[num], cx) < 0) return -1;
   }
   return 1;
 }
@@ -2354,7 +2358,7 @@ expand_special(struct nshell *nshell, struct expand_context *cx, const char *po,
     cx->name = g_strdup_printf("%d",getpid());
     break;
   }
-  if (append_quoted(nshell, cx->name, *cx->quote, cx->s) < 0) return -1;
+  if (append_quoted(nshell, cx->name, cx) < 0) return -1;
   *index = i + 1;
   return 1;
 }
@@ -2375,7 +2379,7 @@ expand_all_args_main(struct nshell *nshell, struct expand_context *cx, int type)
   if (cx->val==NULL) ch='\0';
   else ch=cx->val[0];
   for (j=1;j<nshell->argc;j++) {
-    if (append_quoted(nshell, (nshell->argv)[j], *cx->quote, cx->s) < 0) return -1;
+    if (append_quoted(nshell, (nshell->argv)[j], cx) < 0) return -1;
     if (j!=(nshell->argc-1)) {
       if ((*cx->quote=='"') && (type=='*')) {
 	if (ch!='\0') {
@@ -2454,7 +2458,7 @@ expand_braced_special(struct nshell *nshell, struct expand_context *cx, int vlen
   }
 
   snprintf (buf, sizeof(buf), "%d", len);
-  if (append_quoted(nshell, buf, *cx->quote, cx->s) < 0) return -1;
+  if (append_quoted(nshell, buf, cx) < 0) return -1;
 
   return 1;
 }
@@ -2466,6 +2470,7 @@ expand_braced_simple(struct nshell *nshell, struct expand_context *cx, const cha
   int ofst = vlen ? 3 : 2;
   int ret;
   char *c1 = NULL;
+  int quote;
   g_free(cx->name);
   if ((cx->name=g_malloc(j-i-1))==NULL) return -1;
   strncpy(cx->name, po + i + ofst, j - i - ofst);
@@ -2477,19 +2482,20 @@ expand_braced_simple(struct nshell *nshell, struct expand_context *cx, const cha
     return 1;
   }
 
+  quote = CHECK_FORCE_QUOTE(cx);
   cx->val=getval(nshell,cx->name);
   if (cx->val!=NULL) {
     if (vlen) {
       long len = n_strlen(cx->val);
       char result[INT_BUF_SIZE(len)];
       snprintf(result, sizeof(result), "%ld", len);
-      c1 = quotation(nshell, result, *cx->quote);
+      c1 = quotation(nshell, result, quote);
     } else {
-      c1=quotation(nshell,cx->val,*cx->quote);
+      c1=quotation(nshell,cx->val,quote);
     }
     if (c1 == NULL) return -1;
   } else if (vlen) {
-    c1 = quotation(nshell, "0", *cx->quote);
+    c1 = quotation(nshell, "0", quote);
     if (c1 == NULL) return -1;
   }
   if (c1) {
@@ -2512,7 +2518,7 @@ expand_braced_expression(struct nshell *nshell, struct expand_context *cx, const
 
   char *str = g_strndup(po + j, last);
   if (str == NULL) return -1;
-  c1 = expand(nshell, str, &cx->quote2, &cx->bquote2, TRUE);
+  c1 = expand(nshell, str, &cx->quote2, &cx->bquote2, TRUE, FALSE);
   g_free(str);
   if (c1 == NULL) return -1;
 
@@ -2609,7 +2615,7 @@ expand_simple(struct nshell *nshell, struct expand_context *cx, const char *po, 
   if (cx->name[0]=='\0') cx->val="$";
   else cx->val=getval(nshell,cx->name);
   if (cx->val!=NULL) {
-    if (append_quoted(nshell, cx->val, *cx->quote, cx->s) < 0) return -1;
+    if (append_quoted(nshell, cx->val, cx) < 0) return -1;
   }
   *index=j-1;
   return 1;
@@ -2681,7 +2687,7 @@ expand_ifs (struct expand_context *cx, int ch, char *ifs, int ifsexp)
 }
 
 static char *
-expand(struct nshell *nshell,const char *str,int *quote,int *bquote, int ifsexp)
+expand(struct nshell *nshell,const char *str,int *quote,int *bquote, int ifsexp, int force_quote)
 {
   const char *po;
   int i;
@@ -2696,6 +2702,7 @@ expand(struct nshell *nshell,const char *str,int *quote,int *bquote, int ifsexp)
   cx.cmd_buf = cx.param_buf = NULL;
   cx.escape = FALSE;
   cx.skip_next_dquote = FALSE;
+  cx.force_quote = force_quote;
   char *ifs = getval(nshell,"IFS");
 
   for (i=0;po[i]!='\0';i++) {
@@ -3931,7 +3938,7 @@ cmdexpand(struct nshell *nshell, struct cmdexec_fd *cmdfd)
       int quote, bquote;
       quote='\0';
       bquote='\0';
-      if ((str=expand(nshell,prmcur->str,&quote,&bquote,FALSE))==NULL)
+      if ((str=expand(nshell,prmcur->str,&quote,&bquote,FALSE,prmcur->prmno == PPSETV))==NULL)
 	return -1;
       if (quote || bquote) {
 	g_free(str);
@@ -4410,7 +4417,7 @@ heredocs_expand_token(struct nshell *nshell, char *src, size_t *pos, int type, G
   }
   ch = src[i + end + ofst + 1];
   src[i + end + ofst + 1] = '\0';
-  exp = expand(nshell, src + i, &quote, &bquote, FALSE);
+  exp = expand(nshell, src + i, &quote, &bquote, FALSE, FALSE);
   src[i + end + ofst + 1] = ch;
   if (exp == NULL) return -1;
   g_string_append(out, exp);
@@ -4442,7 +4449,7 @@ heredocs_expand_var(struct nshell *nshell, char *src, size_t *pos, GString *out)
 
   char ch = src[j];
   src[j] = '\0';
-  char *exp = expand(nshell, src + start, &quote, &bquote, FALSE);
+  char *exp = expand(nshell, src + start, &quote, &bquote, FALSE, FALSE);
   src[j] = ch;
   if (exp == NULL) return -1;
   g_string_append(out, exp);
@@ -4816,7 +4823,7 @@ cmdexec_cpfor (struct nshell *nshell, struct cmdexec_fd *cmdfd, struct cmdstack 
       prm->prmno=prmcur->prmno;
       quote='\0';
       bquote='\0';
-      if ((str=expand(nshell,prmcur->str,&quote,&bquote,FALSE))==NULL)
+      if ((str=expand(nshell,prmcur->str,&quote,&bquote,FALSE,FALSE))==NULL)
 	return -1;
       if (quote || bquote) {
 	sherror(ERRUEXPEOF);
@@ -4950,7 +4957,7 @@ cmdexec_handle_case_compare (struct nshell *nshell, struct prmlist *prm, const c
     quote='\0';
     bquote='\0';
 
-    estr = expand(nshell, prm->str, &quote, &bquote, FALSE);
+    estr = expand(nshell, prm->str, &quote, &bquote, FALSE, FALSE);
     if (estr == NULL) {
       sherror(ERRMEMORY);
       return -1;
@@ -4994,7 +5001,7 @@ cmdexec_handle_case(struct nshell *nshell, struct cmdexec_fd *cmdfd, struct cmds
     prmcur=(cmdfd->cmdcur->prm)->next;
     quote='\0';
     bquote='\0';
-    if ((str=expand(nshell,prmcur->str,&quote,&bquote,FALSE))==NULL)
+    if ((str=expand(nshell,prmcur->str,&quote,&bquote,FALSE,FALSE))==NULL)
       return -1;
     if (quote || bquote) {
       sherror(ERRUEXPEOF);
