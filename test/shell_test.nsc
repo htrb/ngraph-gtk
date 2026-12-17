@@ -23,6 +23,7 @@ testeq() {
 
 for t in shell_test_*.nsc
 do
+    ifs_save="$IFS"
     echo
     echo $t
     PASS_SAVE=$PASS
@@ -30,6 +31,7 @@ do
     . ./$t
     echo "  [PASS]: $((PASS - PASS_SAVE))"
     echo "  [FAIL]: $((FAIL - FAIL_SAVE))"
+    IFS="$ifs_save"
 done
 
 echo "========================================"
