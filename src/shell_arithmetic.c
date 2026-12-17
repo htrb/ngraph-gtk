@@ -13,6 +13,7 @@
 static long long eval_comma(ShellArithmeticContext *ctx);
 
 #define STR(x) #x
+#define MAX_RECURS_LEVEL 1023
 
 static void
 clear_var_name(char **var_name)
@@ -53,19 +54,48 @@ update_shell_var(ShellArithmeticContext *ctx, char *var_name, long long val)
 static long long
 get_shell_var(ShellArithmeticContext *ctx, char *var_name)
 {
+  long long val;
+  ShellArithmeticContext nct;
+
   if (ctx->skip) return 0;
   const char *var_str = getval(ctx->nshell, var_name);
-  return var_str ? strtoll(var_str, NULL, 0) : 0;
+  if (var_str == NULL) return 0;
+
+  if (ctx->depth >= MAX_RECURS_LEVEL) {
+    printfstderr("sh: expression recursion level exceeded (error token is 'eq')\n", ctx->src);
+    ctx->err = TRUE;
+    return 0;
+  }
+
+  shell_arithmetic_init(&nct, var_str, ctx->nshell);
+  nct.depth = ctx->depth + 1;
+  val = shell_arithmetic_eval(&nct);
+  if (nct.err) {
+    ctx->err = nct.err;
+    val = 0;
+  }
+  return val;
+}
+
+static int
+is_variable(ShellArithmeticContext *ctx)
+{
+  return (ctx->src[0] && (isalpha((unsigned char)ctx->src[0]) || ctx->src[0] != '_'));
+}
+
+static size_t
+variable_length(ShellArithmeticContext *ctx)
+{
+  const char *start = ctx->src;
+  while (isalnum(ctx->src[0]) || ctx->src[0] == '_') ctx->src++;
+  return (size_t) (ctx->src - start);
 }
 
 static long long
 check_var_name(ShellArithmeticContext *ctx, char **pvar_name)
 {
   const char *start = ctx->src;
-  while (isalnum(ctx->src[0]) || ctx->src[0] == '_') {
-    ctx->src++;
-  }
-  size_t len = ctx->src - start;
+  size_t len = variable_length(ctx);
 
   char *var_name = g_strndup(start, len);
   long long val = get_shell_var(ctx, var_name);
@@ -108,11 +138,11 @@ eval_primary(ShellArithmeticContext *ctx, char **pvar_name)
     return val;
   }
 
-  if (isalpha(ctx->src[0]) || ctx->src[0] == '_') {
+  if (is_variable(ctx)) {
     return check_var_name(ctx, pvar_name);
   }
   if (ctx->src[0]) {
-    printfstderr("sh: syntax error: expecting primary %s\n", ctx->src);
+    printfstderr("sh: syntax error: expecting primary (error token is '%s')\n", ctx->src);
     ctx->err = TRUE;
   } else {
     printfstderr("sh: syntax error: operand expected\n");
@@ -534,6 +564,70 @@ eval_conditional(ShellArithmeticContext *ctx, char **var_name)
   return condition;
 }
 
+// Check if an assignment operator (=, +=, -=, ...) follows, after
+// skipping any whitespace
+static int
+is_assign_op(ShellArithmeticContext *ctx)
+{
+  skip_whitespace(ctx);
+  if (ctx->src[0] == '=' && ctx->src[1] != '=') {
+    return TRUE;
+  }
+  switch (ctx->src[0]) {
+  case '+':
+  case '-':
+  case '*':
+  case '/':
+  case '%':
+  case '&':
+  case '|':
+  case '^':
+    return ctx->src[1] == '=';
+  case '<':
+  case '>':
+    return ctx->src[1] == ctx->src[0] && ctx->src[2] == '=';
+  }
+  return FALSE;
+}
+
+// Reads only the variable name without expanding its value (returns
+// the variable name on success and advances ctx->src to just before
+// the operator) On failure, restores the original position and
+// returns NULL
+static char *
+parse_lvalue_for_assign(ShellArithmeticContext *ctx)
+{
+  const char *saved = ctx->src;
+  int paren = 0;
+
+  skip_whitespace(ctx);
+  while (ctx->src[0] == '(') {
+    paren++;
+    ctx->src++;
+    skip_whitespace(ctx);
+  }
+
+  if (!is_variable(ctx)) goto ErrExit;
+
+  const char *name_start = ctx->src;
+  size_t name_len = variable_length(ctx);
+
+  while (paren > 0) {
+    skip_whitespace(ctx);
+    if (ctx->src[0] != ')') goto ErrExit;
+    paren--;
+    ctx->src++;
+  }
+
+  if (is_assign_op(ctx)) {
+    return g_strndup(name_start, name_len);
+  }
+
+ ErrExit:
+  ctx->src = saved;
+  return NULL;
+}
+
 #define EVAL_ASSIN_OPERATOR(ctx, ope, var_name, lhs_val, check_zero)	\
   do {									\
     if (strncmp(ctx->src, STR(ope) "=", sizeof(STR(ope))) == 0) {	\
@@ -546,37 +640,48 @@ eval_conditional(ShellArithmeticContext *ctx, char **var_name)
       long long rhs_val = eval_assign(ctx);				\
       if (check_zero && rhs_val == 0) {					\
         if (!ctx->skip) {						\
-	  clear_var_name(&var_name);					\
           printfstderr("sh: arithmetic exception: division by zero\n"); \
           ctx->err = TRUE;						\
         }								\
+        g_free(var_name);						\
         return 0;							\
       }									\
       long long new_val = lhs_val ope rhs_val;				\
       update_shell_var(ctx, var_name, new_val);				\
-      clear_var_name(&var_name);					\
+      g_free(var_name);							\
       return new_val;							\
     }									\
   } while(0)
 
-// assign = conditional [ ( "=" | "+=" | "-=" ) assign ]
+// assign = conditional [ ( "=" | "+=" | "-=" | ... ) assign ]
 static long long
 eval_assign(ShellArithmeticContext *ctx)
 {
-  char *var_name = NULL;
-  long long lhs_val = eval_conditional(ctx, &var_name);
+  long long lhs_val;
+  char *var_name = parse_lvalue_for_assign(ctx);
+  if (var_name == NULL) {
+    lhs_val = eval_conditional(ctx, &var_name);
+    clear_var_name(&var_name);
+    return lhs_val;
+  }
   skip_whitespace(ctx);
-  if (ctx->src[0] == '=' && ctx->src[1] != '=') {
-    ctx->src++;
-    if (!var_name) {
-      printfstderr("sh: lvalue required... %s\n", ctx->src - 1);
-      ctx->err = TRUE;
+  lhs_val = 0;
+  if (ctx->src[0] != '=') {
+    lhs_val = get_shell_var(ctx, var_name);
+    if (ctx->err) {
+      g_free(var_name);
       return 0;
     }
+  }
+
+  if (ctx->src[0] == '=') {
+    ctx->src++;
     long long rhs_val = eval_assign(ctx);
-    update_shell_var(ctx, var_name, rhs_val);
-    clear_var_name(&var_name);
-    return rhs_val;
+    if (!ctx->err) {
+      update_shell_var(ctx, var_name, rhs_val);
+    }
+    g_free(var_name);
+    return ctx->err ? 0 : rhs_val;
   }
   EVAL_ASSIN_OPERATOR(ctx, +, var_name, lhs_val, FALSE);
   EVAL_ASSIN_OPERATOR(ctx, -, var_name, lhs_val, FALSE);
@@ -589,8 +694,10 @@ eval_assign(ShellArithmeticContext *ctx)
   EVAL_ASSIN_OPERATOR(ctx, <<, var_name, lhs_val, FALSE);
   EVAL_ASSIN_OPERATOR(ctx, >>, var_name, lhs_val, FALSE);
 
-  clear_var_name(&var_name);
-  return lhs_val;
+  g_free(var_name);
+  printfstderr("syntax error\n");
+  ctx->err = TRUE;
+  return 0;
 }
 
 // eval_comma (comma = assign ( "," assign )*)
@@ -613,8 +720,10 @@ long long
 shell_arithmetic_eval(ShellArithmeticContext *ctx) {
   ctx->err = FALSE;
   ctx->skip = FALSE;
-  long long val = eval_comma(ctx);
+  skip_whitespace(ctx);
+  if (ctx->src[0] == '\0') return 0;
 
+  long long val = eval_comma(ctx);
   skip_whitespace(ctx);
   if (*ctx->src != '\0' && !ctx->err) {
     printfstderr("sh: syntax error: unexpected extra token '%s'\n", ctx->src);
