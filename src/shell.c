@@ -1934,8 +1934,7 @@ expand_arithmetic (struct nshell *nshell, struct expand_context *cx, char *str, 
   eq_str = tmp;
 
   ShellArithmeticContext ctx;
-  ctx.src = eq_str;
-  ctx.nshell = nshell;
+  shell_arithmetic_init(&ctx, eq_str, nshell);
   long long val = shell_arithmetic_eval(&ctx);
   g_free(eq_str);
   if (ctx.err) {
