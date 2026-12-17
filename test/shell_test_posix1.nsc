@@ -69,8 +69,17 @@ assert_result "4-2. Command with empty output" "$res4_2" "[]"
 res4_3="[`printf "abc\n\ndef"`]"
 assert_result "4-3. Trimming newlines (removing only trailing ones)" "$res4_3" "$expected_res4_1"
 
-res4_4="[`true`]"
-assert_result "4-4. Command with empty output" "$res4_4" "[]"
+res4_4=[`printf "abc\n\ndef"`]
+assert_result "4-4. Trimming newlines (removing only trailing ones)" "$res4_4" "$expected_res4_1"
+
+res4_5=$res4_4
+assert_result "4-5. Trimming newlines (removing only trailing ones)" "$res4_5" "$expected_res4_1"
+
+res4_6=${res4_4}
+assert_result "4-6. Trimming newlines (removing only trailing ones)" "$res4_6" "$expected_res4_1"
+
+res4_7="[`true`]"
+assert_result "4-7. Command with empty output" "$res4_7" "[]"
 
 # ---------------------------------------------------------
 # Test 5: クォートの独立性（独立したクォート空間）

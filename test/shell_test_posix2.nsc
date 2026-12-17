@@ -52,6 +52,7 @@ assert_eval "(1 + 2) * 3" "9" "Parentheses precedence"
 assert_eval "10 - 4 - 2" "4" "Subtraction left-associativity"
 assert_eval "10 / 2 / 2" "2" "Division left-associativity"
 assert_eval "7 % 4" "3" "Modulo operator"
+assert_eval "" "0" "empty expression"
 
 # 3. Unary Operators (Precedence: High)
 assert_eval "-5" "-5" "Unary minus"
