@@ -6,6 +6,7 @@ typedef struct {
   int err, skip, depth;
 } ShellArithmeticContext;
 
+void shell_arithmetic_init(ShellArithmeticContext *ctx, const char *eq_str, struct nshell *nshell);
 long long shell_arithmetic_eval(ShellArithmeticContext *ctx);
 
 #endif

@@ -622,3 +622,11 @@ shell_arithmetic_eval(ShellArithmeticContext *ctx) {
   }
   return ctx->err ? 0 : val;
 }
+
+void
+shell_arithmetic_init(ShellArithmeticContext *ctx, const char *eq_str, struct nshell *nshell)
+{
+  ctx->src = eq_str;
+  ctx->nshell = nshell;
+  ctx->depth = 0;
+}
