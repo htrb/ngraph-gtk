@@ -3,7 +3,7 @@
 typedef struct {
   const char *src;
   struct nshell *nshell;
-  int err, skip;
+  int err, skip, depth;
 } ShellArithmeticContext;
 
 long long shell_arithmetic_eval(ShellArithmeticContext *ctx);
