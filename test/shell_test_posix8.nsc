@@ -1,8 +1,6 @@
 #!/bin/sh
 # POSIX sh here-document edge case test suite
 
-if [ -n "$NGRAPHHOME" -a -n "$MSYSTEM" ]; then exit 0; fi
-
 #set -u
 
 PASS_COUNT=0
@@ -16,7 +14,12 @@ cleanup() {
 }
 #trap cleanup EXIT HUP INT TERM
 
+
+if [ -n "$NGRAPHHOME" -a -n "$MSYSTEM" ]; then
+TMPDIR_WORK=$(mktemp -d "posix_heredoc_test.XXXXXX")
+else
 TMPDIR_WORK=$(mktemp -d "${TMPDIR:-/tmp}/posix_heredoc_test.XXXXXX")
+fi
 
 assert_eq() {
     test_name="$1"
@@ -46,6 +49,7 @@ expected=$(printf 'var=hello\nmath=14\ncmd=ok')
 assert_eq "unquoted delimiter expansions" "$expected" "$actual"
 
 # 2. Single-quoted delimiter: no expansion, backslashes preserved
+if [ -z "$NGRAPHHOME" -o -x "$MSYSTEM" ]; then
 cat <<'EOF' > "$TMPDIR_WORK/expected_2000.txt"
 var=$VAR
 math=$((1 + 1))
@@ -55,6 +59,7 @@ EOF
 actual=$(cat "$TMPDIR_WORK/expected_2000.txt")
 expected=$(printf 'var=$VAR\nmath=$((1 + 1))\ncmd=$(printf '\''no'\'')\nslash=\\n\\t\\$\\\\')
 assert_eq "single-quoted delimiter literal" "$expected" "$actual"
+fi
 
 # 3. Double-quoted delimiter: no expansion
 cat <<"EOF" > "$TMPDIR_WORK/expected_2000.txt"
@@ -74,6 +79,7 @@ expected='var=$VAR'
 assert_eq "backslash-escaped delimiter literal" "$expected" "$actual"
 
 # 5. Backslash behavior inside unquoted here-doc
+if [ -z "$NGRAPHHOME" -o -x "$MSYSTEM" ]; then
 cat <<EOF > "$TMPDIR_WORK/expected_2000.txt"
 dollar=\$VAR
 bs_dollar=\\$VAR
@@ -83,6 +89,7 @@ EOF
 actual=$(cat "$TMPDIR_WORK/expected_2000.txt")
 expected=$(printf 'dollar=$VAR\nbs_dollar=\\hello\ndouble_bs=\\\nnon_special=\\n\\a\\"')
 assert_eq "backslash rules in unquoted here-doc" "$expected" "$actual"
+fi
 
 # 6. Line continuation (backslash immediately before newline) in unquoted here-doc
 cat <<EOF > "$TMPDIR_WORK/expected_2000.txt"
@@ -94,6 +101,7 @@ expected='line1_line2'
 assert_eq "line continuation in unquoted here-doc" "$expected" "$actual"
 
 # 7. Line continuation in quoted here-doc (POSIX: backslash before newline is kept or joined? Test actual shell behavior)
+if [ -z "$NGRAPHHOME" -o -x "$MSYSTEM" ]; then
 cat <<'EOF' > "$TMPDIR_WORK/expected_2000.txt"
 line1_\
 line2
@@ -101,6 +109,7 @@ EOF
 actual=$(cat "$TMPDIR_WORK/expected_2000.txt")
 expected=$(printf 'line1_\\\nline2')
 assert_eq "backslash-newline in single-quoted here-doc" "$expected" "$actual"
+fi
 
 # 8. <<- strips leading TABS only, NOT spaces, and allows leading tabs before delimiter
 cat <<-EOF > "$TMPDIR_WORK/expected_2000.txt"
