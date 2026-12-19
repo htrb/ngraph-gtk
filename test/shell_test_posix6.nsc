@@ -2,7 +2,7 @@
 
 # Create a temporary working directory and clean it up on exit
 if [ -n "$NGRAPHHOME" -a -n "$MSYSTEM" ]; then
-TMPDIR_WORK=$(mktemp -d "${TMPDIR:-/tmp}/test_caret.XXXXXX")
+TMPDIR_WORK=$(mktemp -d "test_caret.XXXXXX")
 else
 TMPDIR_WORK=$(mktemp -d "${TMPDIR:-/tmp}/test_caret.XXXXXX")
 fi
