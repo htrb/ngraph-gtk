@@ -3775,48 +3775,57 @@ windows_proc(const char *ptr, const char *cmdname)
 static char *
 quote_args(char **args)
 {
-  int len, i;
-  char *cmd, *ptr;
+  GString *cmd;
+  int i;
 
   if (args == NULL) {
     return NULL;
   }
 
-  for (len = i = 0; args[i]; i++) {
-    len += strlen(args[i]) * 2 + 3;
-  }
-
-  cmd = g_malloc(len + 1);
+  cmd = g_string_new(NULL);
   if (cmd == NULL) {
     return NULL;
   }
 
-  ptr = cmd;
   for (i = 0; args[i]; i++) {
-    const char *arg;
+    const char *p = args[i];
 
-    *ptr = '"';
-    ptr++;
-    arg = args[i];
-    while (*arg) {
-      char ch;
-      ch = *arg;
-      if (ch == '"') {
-	*ptr = '\\';
-	ptr++;
+    if (i > 0)
+      g_string_append_c(cmd, ' ');
+
+    g_string_append_c(cmd, '"');
+
+    while (*p) {
+      int n = 0;
+
+      while (*p == '\\') {
+        n++;
+        p++;
       }
-      *ptr = ch;
-      ptr++;
-      arg++;
-    }
-    *ptr = '"';
-    ptr++;
-    *ptr = ' ';
-    ptr++;
-  }
-  *ptr = '\0';
 
-  return cmd;
+      if (*p == '"') {
+        /* Double backslashes and escape the quote. */
+        for (int j = 0; j < n * 2 + 1; j++)
+          g_string_append_c(cmd, '\\');
+
+        g_string_append_c(cmd, '"');
+        p++;
+      } else if (*p == '\0') {
+        /* Double trailing backslashes. */
+        for (int j = 0; j < n * 2; j++)
+          g_string_append_c(cmd, '\\');
+      } else {
+        /* Preserve backslashes before ordinary characters. */
+        for (int j = 0; j < n; j++)
+          g_string_append_c(cmd, '\\');
+
+        g_string_append_c(cmd, *p++);
+      }
+    }
+    g_string_append_c(cmd, '"');
+  }
+
+  return g_string_free(cmd, FALSE);
 }
 #endif	/* WINDOWS */
 
