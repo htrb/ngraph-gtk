@@ -1,9 +1,12 @@
 #!/bin/sh
 
-if [ -n "$NGRAPHHOME" -a -n "$MSYSTEM" ]; then exit 0; fi
-
 # Create a temporary working directory and clean it up on exit
+if [ -n "$NGRAPHHOME" -a -n "$MSYSTEM" ]; then
 TMPDIR_WORK=$(mktemp -d "${TMPDIR:-/tmp}/test_caret.XXXXXX")
+else
+TMPDIR_WORK=$(mktemp -d "${TMPDIR:-/tmp}/test_caret.XXXXXX")
+fi
+
 CWD=$(pwd)
 cleanup() {
     rm -rf "$TMPDIR_WORK"
@@ -34,6 +37,7 @@ assert_output() {
         printf '  Actual  : [%s]\n' "$actual"
         FAIL_COUNT=$((FAIL_COUNT + 1))
     fi
+    if [ -n "$NGRAPHHOME" -a -n "$MSYSTEM" ]; then cd "$CWD"; fi
 }
 
 # 1. Basic single-token handling (ensure '^' does not split words)
