@@ -1,20 +1,20 @@
 #!/bin/sh
 
-total=0
+success=0
 failed=0
 
 result() {
     index=$(printf '% 2s' "$1")
     if [ "$2" = "$3" ]
     then
-	total=$((total + 1))
+	success=$((success + 1))
     else
 	failed=$((failed + 1))
         echo "$index: NG expected='$3' actual='$2'"
     fi
 }
 
-no=1
+no=0
 
 # ==============================================================================
 # 1. 基本の $(...) とトークン境界
@@ -218,5 +218,5 @@ outer b'
 # 閉じクォート不足
 # echo "$(echo unclosed_quote)
 
-PASS=$((PASS + total - failed))
+PASS=$((PASS + success))
 FAIL=$((FAIL + failed))
