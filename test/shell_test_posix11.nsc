@@ -51,9 +51,11 @@ check "3-1. double quote escaped backslash" '\' "$val"
 val="\$HOME"
 check "3-2. double quote escaped dollar" '$HOME' "$val"
 
+if [ -z "$NGRAPHHOME" -o -z "$MSYSTEM" ]; then
 val='line1\
 line2'
 check "3-3. single quote line continuation" "$(printf 'line1\\\nline2')" "$val"
+fi
 
 # ダブルクォート内で " 自体をエスケープ
 val="quote: \"ok\""

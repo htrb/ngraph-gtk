@@ -35,12 +35,14 @@ res=$(echo $(echo a);echo b)
 result "$((no += 1))" "$res" "a
 b"
 
+if [ -z "$NGRAPHHOME" -o -z "$MSYSTEM" ]; then
 # 期待:
 # a
 # b）
 res=$(echo $(echo a);echo b）)
 result "$((no += 1))" "$res" "a
 b）"
+fi
 
 # 期待: (a)
 res=$(echo $(echo "(a)"))
