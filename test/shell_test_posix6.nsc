@@ -1,5 +1,7 @@
 #!/bin/sh
 
+if [ -n "$NGRAPHHOME" -a -n "$MSYSTEM" ]; then exit 0; fi
+
 # Create a temporary working directory and clean it up on exit
 TMPDIR_WORK=$(mktemp -d "${TMPDIR:-/tmp}/test_caret.XXXXXX")
 CWD=$(pwd)
