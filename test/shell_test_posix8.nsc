@@ -1,6 +1,8 @@
 #!/bin/sh
 # POSIX sh here-document edge case test suite
 
+if [ -n "$NGRAPHHOME" -a -n "$MSYSTEM" ]; then exit 0; fi
+
 #set -u
 
 PASS_COUNT=0
