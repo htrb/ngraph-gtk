@@ -367,6 +367,10 @@ static const char *
 expand_ps1(const char* ps1) {
   static GString *out = NULL;
   const char *tmp;
+  char timebuf[128];
+  time_t the_time;
+  struct tm *tm;
+
   if (ps1 == NULL) return NULL;
 
   if (out) {
@@ -387,6 +391,21 @@ expand_ps1(const char* ps1) {
       case 'e':
 	g_string_append_c(out, '\033');
 	break;
+      case 'd':
+      case 't':
+      case 'T':
+      case '@':
+      case 'A':
+	time(&the_time);
+	tm = localtime(&the_time);
+	timebuf[0] = '\0';
+	if (ps1[i] == 'd') strftime(timebuf, sizeof (timebuf), "%a %b %d", tm);
+	else if (ps1[i] == 't') strftime(timebuf, sizeof (timebuf), "%H:%M:%S", tm);
+	else if (ps1[i] == 'T') strftime(timebuf, sizeof (timebuf), "%I:%M:%S", tm);
+	else if (ps1[i] == '@') strftime(timebuf, sizeof (timebuf), "%I:%M %p", tm);
+	else if (ps1[i] == 'A') strftime(timebuf, sizeof (timebuf), "%H:%M", tm);
+	g_string_append(out, timebuf);
+	break;
       case 'u':
 	tmp = g_get_user_name();
 	g_string_append(out, tmp);
@@ -394,6 +413,9 @@ expand_ps1(const char* ps1) {
       case 'h':
 	tmp = g_get_host_name();
 	g_string_append(out, tmp);
+	break;
+      case 's':
+	g_string_append(out, "Ngraph");
 	break;
       case 'w':
 	tmp = g_get_current_dir();
