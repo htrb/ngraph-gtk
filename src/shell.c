@@ -362,10 +362,66 @@ shgetstdin(void)
 }
 
 #if HAVE_READLINE_READLINE_H
+
+static const char *
+expand_ps1(const char* ps1) {
+  static GString *out = NULL;
+  const char *tmp;
+  if (ps1 == NULL) return NULL;
+
+  if (out) {
+    g_string_truncate(out, 0);
+  } else {
+    out = g_string_new("");
+  }
+  for (size_t i = 0; ps1[i]; i++) {
+    if (ps1[i] == '\\' && ps1[i+1]) {
+      i++;
+      switch (ps1[i]) {
+      case '[':
+	g_string_append_c(out, '\001');
+	break;
+      case ']':
+	g_string_append_c(out, '\002');
+	break;
+      case 'e':
+	g_string_append_c(out, '\033');
+	break;
+      case 'u':
+	tmp = g_get_user_name();
+	g_string_append(out, tmp);
+	break;
+      case 'h':
+	tmp = g_get_host_name();
+	g_string_append(out, tmp);
+	break;
+      case 'w':
+	tmp = g_get_current_dir();
+	g_string_append(out, tmp);
+	break;
+      case '$':
+	g_string_append_c(out, '$');
+	break;
+      case '\\':
+	g_string_append_c(out, '\\');
+	break;
+      default:
+	g_string_append_c(out, '\\');
+	g_string_append_c(out, ps1[i]);
+	break;
+      }
+    } else {
+      g_string_append_c(out, ps1[i]);
+    }
+  }
+  return out->str;
+}
+
 static char *
 nreadline(const char *prompt)
 {
-  return readline(prompt);
+  const char *ps1 = expand_ps1(prompt);
+  return readline(ps1);
 }
 #endif
 
