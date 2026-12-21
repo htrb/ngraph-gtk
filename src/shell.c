@@ -5325,6 +5325,7 @@ cmdexec(struct nshell *nshell,struct cmdlist *cmdroot,int namedfunc)
 
   reset_interrupt();
   nshell->cmdexec++;
+  nshell->count++;
   err=-1;
   stroot=NULL;
   cmdfd.prmnewroot=NULL;
@@ -5516,6 +5517,7 @@ newshell(void)
   nshell->argc=0;
   nshell->argv=NULL;
   nshell->cmdexec=0;
+  nshell->count=0;
   nshell->status=0;
   nshell->quit=0;
   nshell->fd=stdinfd();

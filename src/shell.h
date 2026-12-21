@@ -69,6 +69,7 @@ struct nshell {
   int argc;
   char **argv;
   int cmdexec;
+  int count;
   int status;
   int quit;
   int options;
