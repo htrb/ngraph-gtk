@@ -56,5 +56,6 @@ void n_gstr_printf_double(GString *num, const char *format, double val);
 char *n_strdup_printf_double(const char *format, double val);
 void n_gstr_append_printf_double(GString *num, const char *format, double val);
 size_t trim_incomplete_utf8_tail(const unsigned char *buf, size_t len);
+char *n_strncpy(char *dest, const char *src, size_t len);
 
 #endif

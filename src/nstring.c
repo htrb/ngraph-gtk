@@ -365,6 +365,14 @@ getitok(char **s, int *len, const char *ifs)
 }
 
 char *
+n_strncpy(char *dest, const char *src, size_t len)
+{
+  strncpy(dest, src, len);
+  dest[len] = '\0';
+  return dest;
+}
+
+char *
 getitok2(char **s, int *len, const char *ifs)
 {
   const char *s2;
