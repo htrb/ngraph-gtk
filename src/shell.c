@@ -204,6 +204,9 @@ static int storeshhandle(struct nshell *nshell,int fd, char **readbuf,int *readb
 static void restoreshhandle(struct nshell *nshell,int fd, char *readbuf,int readbyte,int readpo);
 static int cmdexec(struct nshell *nshell,struct cmdlist *cmdroot,int namedfunc);
 static char *expand(struct nshell *nshell,const char *str,int *quote,int *bquote, int ifsexp, int force_quote);
+static char *wordunsplit(char *str);
+static int find_matching_brace(const char *po);
+static int find_matching_parenthesis(const char *po);
 
 typedef struct {
   int sleep;
@@ -363,13 +366,148 @@ shgetstdin(void)
 
 #if HAVE_READLINE_READLINE_H
 
-static const char *
-expand_ps1(const char* ps1) {
-  static GString *out = NULL;
+static void
+expand_prompt_escape(struct nshell *nshell,  GString *out, int ch)
+{
   const char *tmp;
-  char timebuf[128];
+  char timebuf[128], *ptr;
   time_t the_time;
   struct tm *tm;
+  switch (ch) {
+  case '[':
+    g_string_append_c(out, '\001');
+    break;
+  case ']':
+    g_string_append_c(out, '\002');
+    break;
+  case 'e':
+    g_string_append_c(out, '\033');
+    break;
+  case 'd':
+  case 't':
+  case 'T':
+  case '@':
+  case 'A':
+    time(&the_time);
+    tm = localtime(&the_time);
+    timebuf[0] = '\0';
+    if (ch == 'd') strftime(timebuf, sizeof (timebuf), "%a %b %d", tm);
+    else if (ch == 't') strftime(timebuf, sizeof (timebuf), "%H:%M:%S", tm);
+    else if (ch == 'T') strftime(timebuf, sizeof (timebuf), "%I:%M:%S", tm);
+    else if (ch == '@') strftime(timebuf, sizeof (timebuf), "%I:%M %p", tm);
+    else if (ch == 'A') strftime(timebuf, sizeof (timebuf), "%H:%M", tm);
+    g_string_append(out, timebuf);
+    break;
+  case 'u':
+    tmp = g_get_user_name();
+    g_string_append(out, tmp);
+    break;
+  case 'h':
+    tmp = g_get_host_name();
+    g_string_append(out, tmp);
+    break;
+  case 's':
+    g_string_append(out, "Ngraph");
+    break;
+  case 'w':
+  case 'W':
+    ptr = ngetcwd();
+    if (ch == 'w') {
+      g_string_append(out, ptr);
+    } else {
+      char *top = strrchr(ptr, '/');
+      g_string_append(out, top + 1);
+    }
+    g_free(ptr);
+    break;
+  case 'n':
+    g_string_append_c(out, '\n');
+    break;
+  case 'r':
+    g_string_append_c(out, '\r');
+    break;
+  case 'v':
+  case 'V':
+    ptr = getval(nshell, "VERSION");
+    if (ptr == NULL) break;
+    if (ch == 'v') {
+      g_string_append(out, ptr);
+    } else {
+      tmp = strrchr(ptr, '.');
+      g_string_append_len(out, ptr, tmp - ptr);
+    }
+    break;
+  case '$':
+    g_string_append_c(out, '$');
+    break;
+  case '#':
+    g_string_append_printf(out, "%d", nshell->count);
+    break;
+  case '\\':
+    g_string_append_c(out, '\\');
+    break;
+  case '!':
+    g_string_append_printf(out, "%d", history_length);
+    break;
+  default:
+    g_string_append_c(out, '\\');
+    g_string_append_c(out, ch);
+    break;
+  }
+}
+
+static int
+expand_prompt_shell(struct nshell *nshell,  GString *out, const char *ps1, int i, int status)
+{
+  int len = -1, ofst;
+  int ch = ps1[i + 1];
+  switch (ch) {
+  case '{':
+    ofst = 3;
+    len = find_matching_brace(ps1 + i + ofst -1);
+    if (len > 0) len += ofst;
+    break;
+  case '(':
+    ofst = 3;
+    len = find_matching_parenthesis(ps1 + i + ofst -1);
+    if (len > 0) len += ofst;
+    break;
+  case '$':
+    g_string_append_printf(out, "%d", getpid());
+    return i + 1;
+  case '?':
+    g_string_append_printf(out, "%d", status);
+    return i + 1;
+  default:
+    if (isalpha(ch) || ch == '_') {
+      int j = i + 1;
+      ofst = 0;
+      while (ps1[j] != '\0' && (isalnum((unsigned char)ps1[j]) || ps1[j] == '_')) j++;
+      len = j - i;
+    }
+  }
+  if (len > 0) {
+    int quote, bquote;
+    char str[len + 1];
+    n_strncpy(str, ps1 + i, len);
+    quote='\0';
+    bquote='\0';
+    char *exp = expand(nshell, str, &quote, &bquote, FALSE, FALSE);
+    if (exp == NULL) return i;
+
+    wordunsplit(exp);
+    g_string_append(out, exp);
+    g_free(exp);
+    return i + len - 1;
+  }
+  g_string_append_c(out, ps1[i]);
+  return i;
+}
+
+static char *
+expand_prompt(struct nshell *nshell, const char* ps1) {
+  static GString *out = NULL;
+  int status = nshell->status;
 
   if (ps1 == NULL) return NULL;
 
@@ -379,70 +517,24 @@ expand_ps1(const char* ps1) {
     out = g_string_new("");
   }
   for (size_t i = 0; ps1[i]; i++) {
-    if (ps1[i] == '\\' && ps1[i+1]) {
+    if (ps1[i] == '\\' && ps1[i + 1]) {
       i++;
-      switch (ps1[i]) {
-      case '[':
-	g_string_append_c(out, '\001');
-	break;
-      case ']':
-	g_string_append_c(out, '\002');
-	break;
-      case 'e':
-	g_string_append_c(out, '\033');
-	break;
-      case 'd':
-      case 't':
-      case 'T':
-      case '@':
-      case 'A':
-	time(&the_time);
-	tm = localtime(&the_time);
-	timebuf[0] = '\0';
-	if (ps1[i] == 'd') strftime(timebuf, sizeof (timebuf), "%a %b %d", tm);
-	else if (ps1[i] == 't') strftime(timebuf, sizeof (timebuf), "%H:%M:%S", tm);
-	else if (ps1[i] == 'T') strftime(timebuf, sizeof (timebuf), "%I:%M:%S", tm);
-	else if (ps1[i] == '@') strftime(timebuf, sizeof (timebuf), "%I:%M %p", tm);
-	else if (ps1[i] == 'A') strftime(timebuf, sizeof (timebuf), "%H:%M", tm);
-	g_string_append(out, timebuf);
-	break;
-      case 'u':
-	tmp = g_get_user_name();
-	g_string_append(out, tmp);
-	break;
-      case 'h':
-	tmp = g_get_host_name();
-	g_string_append(out, tmp);
-	break;
-      case 's':
-	g_string_append(out, "Ngraph");
-	break;
-      case 'w':
-	tmp = g_get_current_dir();
-	g_string_append(out, tmp);
-	break;
-      case '$':
-	g_string_append_c(out, '$');
-	break;
-      case '\\':
-	g_string_append_c(out, '\\');
-	break;
-      default:
-	g_string_append_c(out, '\\');
-	g_string_append_c(out, ps1[i]);
-	break;
-      }
-    } else {
-      g_string_append_c(out, ps1[i]);
+      expand_prompt_escape(nshell, out, ps1[i]);
+      continue;
     }
+    if (ps1[i] == '$' && ps1[i + 1]) {
+      i = expand_prompt_shell(nshell, out, ps1, i, status);
+      continue;
+    }
+    g_string_append_c(out, ps1[i]);
   }
   return out->str;
 }
 
 static char *
-nreadline(const char *prompt)
+nreadline(struct nshell *nshell, const char *prompt)
 {
-  const char *ps1 = expand_ps1(prompt);
+  const char *ps1 = expand_prompt(nshell, prompt);
   return readline(ps1);
 }
 #endif
@@ -477,7 +569,7 @@ shget(struct nshell *nshell)
   if (nisatty(nshell->fd)) {
 #ifdef HAVE_READLINE_READLINE_H
     if(str_ptr == NULL){
-      str_ptr = line_str = nreadline(Prompt);
+      str_ptr = line_str = nreadline(nshell, Prompt);
       if(str_ptr == NULL){
 	byte = 0;
       } else if(strlen(str_ptr) > 0) {
@@ -1221,8 +1313,6 @@ check_quote_bquote(int quote, int bquote, int ch)
   if (quote == '"' || bquote) return is_dq_special(ch);
   return FALSE;
 }
-
-static int find_matching_brace(const char *po);
 
 struct matching_delimiter_status {
   int depth;
