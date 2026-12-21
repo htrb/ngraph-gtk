@@ -1414,8 +1414,7 @@ getcmdline_fetch_from_str(const char *str, int *istr, int *err, struct cmdlist *
   if ((tok=g_malloc(i-*istr+1))==NULL) {
     return NULL;
   }
-  strncpy(tok,str+*istr,i-*istr);
-  tok[i-*istr]='\0';
+  n_strncpy(tok,str+*istr,i-*istr);
   if (str[i]=='\n') {
     *istr=i+1;
   } else {
@@ -1597,8 +1596,7 @@ getcmdline_parse_tokens(char *tok2, struct cmdlist **cmdroot, struct cmdlist **p
 	  *(po+l-1)='\n';
 	}
       }
-      if (spo!=NULL) strncpy(po+l,spo,len);
-      *(po+len+l)='\0';
+      if (spo!=NULL) n_strncpy(po+l,spo,len);
       g_free(prmcur->str);
       prmcur->str=po;
     } else if (spo!=NULL) {
@@ -1614,8 +1612,7 @@ getcmdline_parse_tokens(char *tok2, struct cmdlist **cmdroot, struct cmdlist **p
       prmcur=prmnew;
       prmcur->next=NULL;
       if ((prmcur->str=g_malloc(len+1))==NULL) return -1;
-      strncpy(prmcur->str,spo,len);
-      prmcur->str[len]='\0';
+      n_strncpy(prmcur->str,spo,len);
     }
     if (*cend) {
       if ((cmdcur->next=g_malloc0(sizeof(struct cmdlist)))==NULL)
@@ -2417,8 +2414,7 @@ expand_positional(struct nshell *nshell, struct expand_context *cx, const char *
   for (j=i+1;(po[j]!='\0') && isdigit(po[j]);j++);
   g_free(cx->name);
   if ((cx->name=g_malloc(j-i))==NULL) return -1;
-  strncpy(cx->name,po+i+1,j-i-1);
-  cx->name[j-i-1]='\0';
+  n_strncpy(cx->name,po+i+1,j-i-1);
   num=atoi(cx->name);
   if (expand_positional_main(nshell, cx, num) < 0) return -1;
   *index=j-1;
@@ -2558,8 +2554,7 @@ expand_braced_simple(struct nshell *nshell, struct expand_context *cx, const cha
   int quote;
   g_free(cx->name);
   if ((cx->name=g_malloc(j-i-1))==NULL) return -1;
-  strncpy(cx->name, po + i + ofst, j - i - ofst);
-  cx->name[j-i-ofst]='\0';
+  n_strncpy(cx->name, po + i + ofst, j - i - ofst);
   ret = expand_braced_special(nshell, cx, vlen);
   if (ret < 0) return -1;
   if (ret) {
@@ -2621,8 +2616,7 @@ expand_braced_modifier(struct nshell *nshell, struct expand_context *cx, const c
   const int i = *index;
   g_free(cx->name);
   if ((cx->name=g_malloc(j-i-1))==NULL) return -1;
-  strncpy(cx->name,po+i+2,j-i-2);
-  cx->name[j-i-2]='\0';
+  n_strncpy(cx->name,po+i+2,j-i-2);
   cx->val=getval(nshell,cx->name);
   cx->quote2=*cx->quote;
   cx->bquote2=*cx->bquote;
@@ -2695,8 +2689,7 @@ expand_simple(struct nshell *nshell, struct expand_context *cx, const char *po, 
   j = find_varname_end(po, i + 1);
   g_free(cx->name);
   if ((cx->name=g_malloc(j-i))==NULL) return -1;
-  strncpy(cx->name,po+i+1,j-i-1);
-  cx->name[j-i-1]='\0';
+  n_strncpy(cx->name,po+i+1,j-i-1);
   if (cx->name[0]=='\0') cx->val="$";
   else cx->val=getval(nshell,cx->name);
   if (cx->val!=NULL) {
@@ -4086,8 +4079,7 @@ cmdsetvar(struct nshell *nshell, struct cmdexec_fd *cmdfd, const struct cmdexec_
       const char *po;
       po=strchr(prmcur->str,'=');
       if ((name=g_malloc(po-prmcur->str+1))==NULL) return -1;
-      strncpy(name,prmcur->str,po-prmcur->str);
-      name[po-prmcur->str]='\0';
+      n_strncpy(name,prmcur->str,po-prmcur->str);
       if ((val=g_malloc(strlen(prmcur->str)-(po-prmcur->str)))==NULL) {
 	g_free(name);
 	return -1;
