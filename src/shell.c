@@ -415,6 +415,12 @@ expand_prompt_escape(struct nshell *nshell,  GString *out, int ch)
     if (ch == 'w') {
       const gchar *home = g_get_home_dir();
       int len = strlen(home);
+#if WINDOWS
+      char w_home[len + 1];
+      n_strncpy(w_home, home, len);
+      changefilename(w_home);
+      home = w_home;
+#endif
       if (strncmp(home, ptr, len)) {
 	g_string_append(out, ptr);
       } else {
