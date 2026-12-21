@@ -413,7 +413,16 @@ expand_prompt_escape(struct nshell *nshell,  GString *out, int ch)
   case 'W':
     ptr = ngetcwd();
     if (ch == 'w') {
-      g_string_append(out, ptr);
+      const gchar *home = g_get_home_dir();
+      int len = strlen(home);
+      if (strncmp(home, ptr, len)) {
+	g_string_append(out, ptr);
+      } else {
+	g_string_append_c(out, '~');
+	if (ptr[len]) {
+	  g_string_append(out, ptr + len);
+	}
+      }
     } else {
       char *top = strrchr(ptr, '/');
       g_string_append(out, top + 1);
