@@ -1888,17 +1888,23 @@ fnexpand(struct nshell *nshell,char *str)
       has_item=TRUE;
       g_string_append_c(s,po[i]);
       if (strchr("*?[",po[i])!=NULL) str_noexpand=TRUE;
-    } else if (po[i]=='\\') {
+      continue;
+    }
+    switch (po[i]) {
+    case '\\':
       if (check_quote(quote, po[i+1])) {
 	escape=TRUE;
       } else {
         has_item=TRUE;
         g_string_append_c(s,po[i]);
       }
-    } else if (po[i]==(char )0x02) {
+      break;
+    case 0x02:
       escape=TRUE;
       has_item=TRUE;
-    } else if ((po[i]==(char )0x01) || (po[i]=='\0')) {
+      break;
+    case 0x01:
+    case '\0':
       if (s->len || has_item || quoted_empty || (po[i]==(char )0x01)) {
 #if HAVE_READLINE_READLINE_H
 	if (s->str[0] == '~') {
@@ -1923,22 +1929,28 @@ fnexpand(struct nshell *nshell,char *str)
       str_expand=str_noexpand=FALSE;
       has_item=quoted_empty=FALSE;
       g_string_truncate(s, 0);
-    } else if ((quote=='"') || (quote=='\'')) {
+      break;
+    case '\'':
+    case '"':
       if (po[i]==quote) {
         if (s->len == 0 && !has_item) quoted_empty=TRUE;
         quote='\0';
-      } else {
-        has_item=TRUE;
-        g_string_append_c(s,po[i]);
-        if (strchr("*?[",po[i])!=NULL) str_noexpand=TRUE;
+        break;
       }
-    } else if (po[i]=='\'' || po[i]=='"') {
-      quote=po[i];
+      if (! quote) {
+        quote=po[i];
+      } else {
+        g_string_append_c(s,po[i]);
+      }
       has_item=TRUE;
-    } else {
+      break;
+    default:
       has_item=TRUE;
       g_string_append_c(s,po[i]);
-      if (strchr("*?[",po[i])!=NULL) str_expand=TRUE;
+      if (strchr("*?[",po[i])!=NULL) {
+        if (quote) str_noexpand=TRUE;
+        else str_expand=TRUE;
+      }
     }
   }
 
