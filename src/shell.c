@@ -5830,7 +5830,11 @@ ngraphenvironment(struct nshell *nshell)
   addval(nshell,"NGRAPHCONF",conf);
   addval(nshell,"NGRAPHLIB",lib);
   addval(nshell,"NGRAPHHOME",home);
-  if (getval(nshell,"PS1")==NULL) addval(nshell,"PS1","\\[\\e[94m\\]Ngraph\\[\\e[0m\\]:\\[\\e[0;32m\\]\\w\\[\\e[0m\\]$ ");
+#if WINDOWS
+  if (getval(nshell,"PS1")==NULL) addval(nshell,"PS1","Ngraph:\w\$ ");
+#else
+  if (getval(nshell,"PS1")==NULL) addval(nshell,"PS1","\\[\\e[94m\\]Ngraph\\[\\e[0m\\]:\\[\\e[0;32m\\]\\w\\[\\e[0m\\]\$ ");
+#endif
   if (getval(nshell,"PS2")==NULL) addval(nshell,"PS2",">");
   if (getval(nshell,"IFS")==NULL) addval(nshell,"IFS"," \t\n");
   if (getval(nshell,"IGNOREEOF")==NULL) addval(nshell,"IGNOREEOF","10");
