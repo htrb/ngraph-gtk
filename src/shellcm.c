@@ -47,21 +47,28 @@
 int
 cmcd(struct nshell *nshell,int argc,char **argv)
 {
-  char *home;
-
+  static char *prev_wd = NULL;
+  char *cwd = ngetcwd();
   if (argv[1]!=NULL) {
-    if (nchdir(argv[1])!=0) {
+    char *path;
+    path = (argv[1][0] == '-' && argv[1][1] == '\0' && prev_wd) ? prev_wd : argv[1];
+    if (nchdir(path)) {
       sherror3(argv[0],ERRNODIR,argv[1]);
+      g_free(cwd);
       return ERR;
     }
   } else {
+    char *home;
     if ((home=getval(nshell,"HOME"))!=NULL) {
       if (nchdir(home)!=0) {
         sherror3(argv[0],ERRNODIR,home);
+	g_free(cwd);
         return ERR;
       }
     }
   }
+  g_free(prev_wd);
+  prev_wd = cwd;
   return 0;
 }
 
