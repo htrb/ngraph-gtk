@@ -123,6 +123,7 @@
 #ifdef HAVE_READLINE_READLINE_H
 #include <readline/readline.h>
 #include <readline/history.h>
+#include <readline/tilde.h>
 static char *Prompt;
 static int MultiLine = FALSE;
 #endif	/* HAVE_READLINE_READLINE_H */
@@ -1899,6 +1900,14 @@ fnexpand(struct nshell *nshell,char *str)
       has_item=TRUE;
     } else if ((po[i]==(char )0x01) || (po[i]=='\0')) {
       if (s->len || has_item || quoted_empty || (po[i]==(char )0x01)) {
+#if HAVE_READLINE_READLINE_H
+	if (s->str[0] == '~') {
+	  char *tilde = tilde_expand(s->str);
+	  g_string_truncate(s, 0);
+	  g_string_append(s, tilde);
+	  free(tilde);
+	}
+#endif
         if (!nshell->optionf && str_expand && !str_noexpand && s->len) {
           if ((num=nglob(s->str,&namelist))==-1) goto errexit;
           for (j=0;j<num;j++) {
