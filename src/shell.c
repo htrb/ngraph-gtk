@@ -1909,9 +1909,12 @@ fnexpand(struct nshell *nshell,char *str)
 #if HAVE_READLINE_READLINE_H
 	if (s->str[0] == '~') {
 	  char *tilde = tilde_expand(s->str);
-	  g_string_truncate(s, 0);
-	  g_string_append(s, tilde);
-	  free(tilde);
+	  if (tilde) {
+	    changefilename(tilde);
+	    g_string_truncate(s, 0);
+	    g_string_append(s, tilde);
+	    free(tilde);
+	  }
 	}
 #endif
         if (!nshell->optionf && str_expand && !str_noexpand && s->len) {
