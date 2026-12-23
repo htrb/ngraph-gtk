@@ -421,10 +421,15 @@ expand_prompt_escape(struct nshell *nshell,  GString *out, int ch)
       n_strncpy(w_home, home, len);
       changefilename(w_home);
       home = w_home;
-#endif
+      if (g_ascii_strncasecmp(home, ptr, len)) {
+	g_string_append(out, ptr);
+      }
+#else
       if (strncmp(home, ptr, len)) {
 	g_string_append(out, ptr);
-      } else {
+      }
+#endif
+      else {
 	g_string_append_c(out, '~');
 	if (ptr[len]) {
 	  g_string_append(out, ptr + len);
