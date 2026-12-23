@@ -762,6 +762,7 @@ set_dir_defs(char *app)
     return 1;
   }
 
+  changefilename(app_path);
   BINDIR = g_strdup_printf("%s%c%s", app_path, DIRSEP, "bin");
   DOCDIR = g_strdup_printf("%s%c%s", app_path, DIRSEP, "share/doc/ngraph-gtk");
   LIBDIR = g_strdup_printf("%s%c%s", app_path, DIRSEP, "lib/ngraph-gtk");
