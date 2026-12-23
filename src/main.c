@@ -232,8 +232,6 @@ main(int argc, char **argv)
 #endif
 #ifdef _WIN32
   set_lacale();
-  /* for tilde_expand() */
-  g_setenv ("HOME", g_get_home_dir(), FALSE);
 #endif
   if (ngraph_initialize(&argc, &argv)) {
     exit(1);

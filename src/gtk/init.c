@@ -957,6 +957,9 @@ n_initialize(int *argc, char ***argv)
     return 0;
   }
 
+  /* for tilde_expand() */
+  g_setenv ("HOME", g_get_home_dir(), FALSE);
+
   IsUTF8 = g_get_charset(NULL);
   MainThread = g_thread_self();
 
