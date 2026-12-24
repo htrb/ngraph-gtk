@@ -414,6 +414,7 @@ expand_prompt_escape(struct nshell *nshell,  GString *out, int ch)
   case 'W':
     ptr = ngetcwd();
     if (ch == 'w') {
+      int tilde;
       const gchar *home = g_get_home_dir();
       int len = strlen(home);
 #if WINDOWS
@@ -421,19 +422,17 @@ expand_prompt_escape(struct nshell *nshell,  GString *out, int ch)
       n_strncpy(w_home, home, len);
       changefilename(w_home);
       home = w_home;
-      if (g_ascii_strncasecmp(home, ptr, len)) {
-	g_string_append(out, ptr);
-      }
+      tilde = (g_ascii_strncasecmp(home, ptr, len) == 0 && (ptr[len] == '/' || ptr[len] == '\0'));
 #else
-      if (strncmp(home, ptr, len)) {
-	g_string_append(out, ptr);
-      }
+      tilde = (strncmp(home, ptr, len) == 0 && (ptr[len] == '/' || ptr[len] == '\0'));
 #endif
-      else {
+      if (tilde) {
 	g_string_append_c(out, '~');
 	if (ptr[len]) {
 	  g_string_append(out, ptr + len);
 	}
+      } else {
+	g_string_append(out, ptr);
       }
     } else {
       char *top = strrchr(ptr, '/');
