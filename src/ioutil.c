@@ -503,50 +503,35 @@ nsearchpath(char *path,char *name,int shellscript)
 static int
 nscandir(char *dir,char ***namelist, int (*compar)(const void *, const void *))
 {
-  unsigned int i;
+  GStrvBuilder *strv;
   GDir *dp;
   const char *ent;
-  char **po,**po2;
-  unsigned int allocn = 256, alloc = 0;
+  char **po;
+  unsigned int alloc = 0;
 
   dp = g_dir_open(dir, 0, NULL);
   if (dp == NULL) {
     return -1;
   }
 
-  po = g_malloc(allocn * sizeof(char *));
-  if (po == NULL) {
+  strv = g_strv_builder_new ();
+  if (strv == NULL) {
     g_dir_close(dp);
     return -1;
   }
 
   while ((ent = g_dir_read_name(dp))) {
-    if (allocn == alloc) {
-      allocn += 256;
-      po2 = g_realloc(po, allocn * sizeof(char *));
-      if (po2 == NULL) {
-        for (i = 0; i < alloc; i++) {
-	  g_free(po[i]);
-	}
-        g_free(po);
-	g_dir_close(dp);
-        return -1;
-      }
-      po = po2;
-    }
-    po[alloc] = g_strdup(ent);
-    if (po[alloc] == NULL) {
-      for (i = 0; i < alloc; i++) {
-	g_free(po[i]);
-      }
-      g_free(po);
+    if (ent == NULL) {
+      g_strv_builder_unref (strv);
       g_dir_close(dp);
       return -1;
     }
+    g_strv_builder_add (strv, ent);
     alloc++;
   }
   g_dir_close(dp);
 
+  po = g_strv_builder_unref_to_strv (strv);
   if (compar != NULL) {
     qsort(po, alloc, sizeof(struct dirent *), compar);
   }
