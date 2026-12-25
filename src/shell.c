@@ -1695,6 +1695,9 @@ getcmdline_parse_tokens(char *tok2, struct cmdlist **cmdroot, struct cmdlist **p
 
     spo=gettok(&tok2,&len,quote,cend);
     if (check_quote_or_escape(quote2)) {
+      if (prmcur == NULL || prmcur->str == NULL) {
+        return -1;
+      }
       l=strlen(prmcur->str);
       if (quote2->quote || quote2->bquote || quote2->paren.depth) l++;
       if ((po=g_malloc(len+l+1))==NULL) return -1;
