@@ -1709,7 +1709,11 @@ getcmdline_parse_tokens(char *tok2, struct cmdlist **cmdroot, struct cmdlist **p
 	  *(po+l-1)='\n';
 	}
       }
-      if (spo!=NULL) n_strncpy(po+l,spo,len);
+      if (spo) {
+	n_strncpy(po + l, spo, len);
+      } else {
+	po[l] = '\0';
+      }
       g_free(prmcur->str);
       prmcur->str=po;
     } else if (spo!=NULL) {
