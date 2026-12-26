@@ -1706,7 +1706,7 @@ getcmdline_parse_tokens(char *tok2, struct cmdlist **cmdroot, struct cmdlist **p
 	if (quote2->escape) {
 	  l--;
 	} else {
-	  *(po+l-1)='\n';
+	  po[l-1] = '\n';
 	}
       }
       if (spo) {
