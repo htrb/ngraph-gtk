@@ -3148,7 +3148,7 @@ checkcmd_determine_cmdno(struct cmdlist *cmdcur)
   cmdcur->cmdno=cmd;
   if ((cmd!=CPNO) && (cmd!=CPCASE) && (cmd!=CPPATI) && (cmd!=CPPATO)
       && (cmd!=CPFOR) && (cmd!=CPFN) && ((cmdcur->prm)->next!=NULL)
-      && (strcmp0(";", prmcur->next->str) || ((cmd!=CPESAC) && (cmd!=CPFI) && (cmd!=CPDONE)))) {
+      && (strcmp0(";", prmcur->next->str) || ((cmd!=CPESAC) && (cmd!=CPFI) && (cmd!=CPDONE) && (cmd!=CPBO)))) {
     struct cmdlist *cmdnew;
     cmdnew = checkcmd_create_cmdnew(cmdcur, cmdcur->prm);
     if (cmdnew == NULL) return -1;
