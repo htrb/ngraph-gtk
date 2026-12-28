@@ -208,6 +208,7 @@ static char *expand(struct nshell *nshell,const char *str,int *quote,int *bquote
 static char *wordunsplit(char *str);
 static int find_matching_brace(const char *po);
 static int find_matching_parenthesis(const char *po);
+static struct nshell *newshell_raw(void);
 
 typedef struct {
   int sleep;
@@ -2062,6 +2063,115 @@ append_quoted(struct nshell *nshell, const char *str, struct expand_context *cx)
   return 0;
 }
 
+static struct prmlist *
+prmlist_dup(struct prmlist *prmroot)
+{
+  struct prmlist *prmnew;
+  if (prmroot == NULL) return NULL;
+  prmnew = g_malloc0(sizeof(*prmnew));
+  *prmnew = *prmroot;
+  if (prmroot->str) prmnew->str = g_strdup(prmroot->str);
+  prmnew->next = prmlist_dup(prmroot->next);
+  return prmnew;
+}
+
+static struct cmdlist *
+cmdlist_dup(struct cmdlist *cmdroot)
+{
+  struct cmdlist *cmdnew;
+  if (cmdroot == NULL) return NULL;
+  cmdnew = g_malloc0(sizeof(*cmdnew));
+  *cmdnew = *cmdroot;
+  if (cmdroot->pipefile) cmdnew->pipefile = g_strdup(cmdroot->pipefile);
+  if (cmdroot->prm) cmdnew->prm = prmlist_dup(cmdroot->prm);
+  cmdnew->done = NULL;
+  cmdnew->next = cmdlist_dup(cmdroot->next);
+  return cmdnew;
+}
+
+static int
+copy_func(struct nshell *nshell, struct nhash *h, struct vallist *val)
+{
+  struct vallist *new_val;
+
+  if (newfunc(nshell, h->key) == NULL) return -1;
+  if (nhash_get_ptr(nshell->valroot, h->key, (void **) &new_val)) return -1;
+  if (new_val == NULL) return -1;
+
+  new_val->val = cmdlist_dup(val->val);
+
+  return 0;
+}
+
+static int
+copy_val(struct nhash *h, void *data)
+{
+  struct vallist *val;
+  struct nshell *nshell = data;
+
+  val = (struct vallist *) h->val.p;
+  if (val == NULL) return 0;
+  if (val->func) {
+    return copy_func(nshell, h, val);
+  }
+  return addval(nshell, h->key, val->val) == NULL;
+}
+
+static int
+copy_exp(struct nhash *h, void *data)
+{
+  struct nshell *nshell = data;
+  return addexp(nshell, h->key) == NULL;
+}
+
+static int
+execute_sub_shell(struct nshell *parent, const char *script)
+{
+  struct nshell *nshell;
+  int rval, status;
+
+  nshell = newshell_raw();
+  if (nshell == NULL)
+    return -1;
+
+  char *cwd = ngetcwd();
+  if (cwd == NULL) {
+    delshell(nshell);
+    return -1;
+  }
+  if (nhash_each(parent->valroot, copy_val, nshell)) {
+    delshell(nshell);
+    g_free(cwd);
+    return -1;
+  }
+  if (nhash_each(parent->exproot, copy_exp, nshell)) {
+    delshell(nshell);
+    g_free(cwd);
+    return -1;
+  }
+  nshell->argc = parent->argc;
+  if (parent->argv) {
+    GStrvBuilder *svb = g_strv_builder_new();
+    g_strv_builder_addv(svb, (const char **) parent->argv);
+    nshell->argv = g_strv_builder_unref_to_strv(svb);
+  }
+  nshell->options = parent->options;
+  nshell->optionf = parent->optionf;
+  nshell->optione = parent->optione;
+  nshell->optionv = parent->optionv;
+  nshell->optionx = parent->optionx;
+
+  rval = cmdexecute(nshell, script);
+  status = nshell->status;
+  delshell(nshell);
+  if (nchdir(cwd)) rval = -1;
+  g_free(cwd);
+
+  if (rval == 0) parent->status = status;
+
+  return rval;
+}
+
 #define LF_TO_SPACE 0
 
 static int
@@ -2075,7 +2185,7 @@ expand_command(struct nshell *nshell, struct expand_context *cx, const char *cmd
   sout = n_mkstemp(getval(nshell,"TMPDIR"), TEMPPFX, &tmpfil);
   if (sout < 0) return -1;
   sout2=nredirect(1,sout);
-  rcode=cmdexecute(nshell,cmd);
+  rcode=execute_sub_shell(nshell, cmd);
   if ((rcode!=0) && (rcode!=1)) goto errexit;
   if ((buf=g_string_new(NULL))==NULL) goto errexit;
 
@@ -5611,19 +5721,11 @@ getshhandle(struct nshell *nshell)
   return nshell->fd;
 }
 
-struct nshell *
-newshell(void)
+static int
+newshell_env(struct nshell *nshell)
 {
-  struct nshell *nshell;
   char **env,*tok;
   int i,len;
-
-  nshell = g_malloc(sizeof(struct nshell));
-  if (nshell == NULL)
-    return NULL;
-
-  nshell->valroot = nhash_new();
-  nshell->exproot = nhash_new();
 
   env = MainEnviron;
 
@@ -5635,8 +5737,7 @@ newshell(void)
     if (tok[0]=='=') tok++;
     if (addval(nshell,name,tok)==NULL) {
       g_free(name);
-      delshell(nshell);
-      return NULL;
+      return -1;
     }
     g_free(name);
     i++;
@@ -5654,6 +5755,31 @@ newshell(void)
       g_free(tmp);
     }
   }
+  return 0;
+}
+
+static struct nshell *
+newshell_raw(void)
+{
+  struct nshell *nshell;
+
+  nshell = g_malloc(sizeof(struct nshell));
+  if (nshell == NULL)
+    return NULL;
+
+  nshell->valroot = nhash_new();
+  if (nshell->valroot == NULL) {
+    g_free(nshell);
+    return NULL;
+  }
+
+  nshell->exproot = nhash_new();
+  if (nshell->exproot == NULL) {
+    nhash_free(nshell->valroot);
+    g_free(nshell);
+    return NULL;
+  }
+
   nshell->argc=0;
   nshell->argv=NULL;
   nshell->cmdexec=0;
@@ -5672,6 +5798,19 @@ newshell(void)
   nshell->readpo=0;
   nshell->deleted = 0;
 
+  return nshell;
+}
+
+struct nshell *
+newshell(void)
+{
+  struct nshell *nshell = newshell_raw();
+  if (nshell == NULL) return NULL;
+
+  if (newshell_env(nshell)) {
+    delshell(nshell);
+    return NULL;
+  }
   return nshell;
 }
 
