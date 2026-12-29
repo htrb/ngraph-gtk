@@ -1,5 +1,7 @@
 #! ../src/ngraph -i
 
+set +e
+
 # カウンターの初期化
 success_count=0
 failure_count=0
@@ -124,6 +126,189 @@ res7="`
   echo hello
 `"
 assert_result "7-2. Multiple lines and comments" "$res7" "hello"
+
+# ---------------------------------------------------------
+# Test 8: Subshell tests
+# 1. Variable inheritance and isolation
+a=original
+res8=$(a=modified; echo "$a")
+assert_result "8-1-1. Variable inheritance and isolation" "$res8" "modified"
+res8="$a"
+assert_result "8-1-2. Variable inheritance and isolation" "$res8" "original"
+res8=`a=modified; echo "$a"`
+assert_result "8-1-3. Variable inheritance and isolation" "$res8" "modified"
+res8="$a"
+assert_result "8-1-4. Variable inheritance and isolation" "$res8" "original"
+
+# 2. Nested command substitutions
+res8=$(a=outer; echo $(a=inner; echo "$a"); echo "$a")
+assert_result "8-2-1. Nested command substitutions" "$res8" "$(printf 'inner\nouter')"
+res8="$a"
+assert_result "8-2-2. Nested command substitutions" "$res8" "original"
+
+# 3. Function inheritance
+f() { echo inherited; }
+res8=$(f)
+assert_result "8-3-1. Function inheritance" "$res8" "inherited"
+f() { echo hello; }
+res8=`f`
+assert_result "8-3-2. Function inheritance" "$res8" "hello"
+
+# 4. Function redefinition in subshell
+f() { echo original; }
+res8=$(f() { echo modified; }; f)
+assert_result "8-4-1. Function redefinition in subshell" "$res8" "modified"
+res8=$(f)
+assert_result "8-4-2. Function redefinition in subshell" "$res8" "original"
+
+# 5. Function deletion in subshell
+res8=$(unset -f f; echo deleted)
+assert_result "8-5-1. Function deletion in subshell" "$res8" "deleted"
+res8=$(f)
+assert_result "8-5-2. Function deletion in subshell" "$res8" "original"
+
+# 6. Function with positional parameters
+f() { echo "$1" "$2"; }
+res8=$(f alpha beta)
+assert_result "8-6. Function with positional parameters" "$res8" "alpha beta"
+
+# 7. Nested function calls
+g() { f "$(echo nested)" second; }
+res8=$(g)
+assert_result "8-7. Nested function calls" "$res8" "nested second"
+
+# 8. If / elif / else / fi
+test_if() {
+  if false; then
+    echo wrong
+  elif true; then
+    echo correct
+  else
+    echo wrong
+  fi
+}
+res8=$(test_if)
+assert_result "8-8-1. If / elif / else / fi" "$res8" "correct"
+res8=$(test_if)
+assert_result "8-8-2. If / elif / else / fi" "$res8" "correct"
+
+# 9. Case statement
+test_case() {
+  case "$1" in
+    alpha) echo alpha ;;
+    beta) echo beta ;;
+    *) echo other ;;
+  esac
+}
+res8=$(test_case alpha)
+assert_result "8-9-1. Case statement" "$res8" "alpha"
+res8=$(test_case beta)
+assert_result "8-9-2. Case statement" "$res8" "beta"
+res8=$(test_case gamma)
+assert_result "8-9-3. Case statement" "$res8" "other"
+res8=$(test_case alpha)
+assert_result "8-9-4. Case statement" "$res8" "alpha"
+
+# 10. For loop
+test_for() {
+  for x in alpha beta gamma; do
+    echo "$x"
+  done
+}
+res8=$(test_for)
+assert_result "8-10-1. For loop" "$res8" "$(printf 'alpha\nbeta\ngamma')"
+res8=$(test_for)
+assert_result "8-10-2. For loop" "$res8" "$(printf 'alpha\nbeta\ngamma')"
+
+# 11. While loop
+test_while() {
+  i=0
+  while test "$i" -lt 3; do
+    echo "$i"
+    i=$((i+1))
+  done
+}
+res8=$(test_while)
+assert_result "8-11-1. While loop" "$res8" "$(printf '0\n1\n2')"
+res8=$(test_while)
+assert_result "8-11-2. While loop" "$res8" "$(printf '0\n1\n2')"
+
+# 12. Nested control structures
+test_nested() {
+  for x in alpha beta; do
+    if test "$x" = alpha; then
+      echo first
+    else
+      echo second
+    fi
+  done
+}
+res8=$(test_nested)
+assert_result "8-12-1. Nested control structures" "$res8" "$(printf 'first\nsecond')"
+res8=$(test_nested)
+assert_result "8-12-2. Nested control structures" "$res8" "$(printf 'first\nsecond')"
+
+# 13. Nested subshells with function calls
+res8=$(test_nested; echo $(test_case beta))
+assert_result "8-13. Nested control structures" "$res8" "$(printf 'first\nsecond\nbeta')"
+
+# 14. Function redefinition with control structures
+test_if() {
+  if true; then
+    echo redefined
+  fi
+}
+res8=$(test_if)
+assert_result "8-14. Function redefinition with control structures" "$res8" "redefined"
+
+# 15. Repeated function copying
+i=0
+res8=$(while test "$i" -lt 5; do
+  echo $(test_case alpha)
+  i=$((i+1))
+done)
+assert_result "8-15. Repeated function copying" "$res8" "$(printf 'alpha\nalpha\nalpha\nalpha\nalpha')"
+
+# 16. Current directory restoration
+cwd=$(pwd)
+res8=$(cd /tmp; pwd)
+assert_result "8-16-1. Current directory restoration" "$res8" "/tmp"
+res8=$(pwd)
+assert_result "8-16-2. Current directory restoration" "$res8" "$cwd"
+res8=`cd /tmp; pwd`
+assert_result "8-16-3. Current directory restoration" "$res8" "/tmp"
+res8=$(pwd)
+assert_result "8-16-4. Current directory restoration" "$res8" "$cwd"
+
+# 17. Positional parameter isolation
+set one two three
+res8=$(shift; echo "$1")
+assert_result "8-17-1. Positional parameter isolation" "$res8" "two"
+res8="$1"
+assert_result "8-17-2. Positional parameter isolation" "$res8" "one"
+
+# 18. Unset variable isolation
+a=original
+res8=$(unset a; echo "${a-unset}")
+assert_result "8-18-1. Unset variable isolation" "$res8" "unset"
+res8="$a"
+assert_result "8-18-2. Unset variable isolation" "$res8" "original"
+
+res8=$(f() { echo hello; }; f)
+assert_result "8-18-1. Command after function definition" "$res8" "hello"
+res8=$(f() { echo hello; }; echo done)
+assert_result "8-18-2. Command after function definition" "$res8" "done"
+res8=$(f() { echo hello; }; g() { echo world; }; f; g)
+assert_result "8-18-8. Command after function definition" "$res8" "$(printf 'hello\nworld')"
+
+false
+echo $(true)
+res8=$?
+assert_result "8-19-1. Status" "$res8" "0"
+
+a=$(false)
+res8=$?
+assert_result "8-19-1. Status" "$res8" "1"
 
 PASS=$(($PASS + $success_count))
 FAIL=$(($FAIL + $failure_count))
