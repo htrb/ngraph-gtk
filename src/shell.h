@@ -43,7 +43,7 @@ struct cmdlist {
   int cmdno;
   int cmdend;
   struct prmlist *prm;
-  void *done;
+  struct cmdlist *done;
   char *pipefile;
   int and_or;
 };
