@@ -304,7 +304,7 @@ print_val(struct nhash *h, void *data)
 
   val = (struct vallist *) h->val.p;
   if (!val->func)
-    printfstdout("%.256s=%.256s\n", val->name, (char *)(val->val));
+    printfstdout("%.256s=%.256s\n", val->name, val->val.str);
 
   return 0;
 }
@@ -320,7 +320,7 @@ print_func(struct nhash *h, void *data)
   if (val->func) {
     printfstdout("%.256s=()\n", val->name);
     putstdout("{");
-    cmdcur = val->val;
+    cmdcur = val->val.cmd;
     while (cmdcur) {
       prmcur = cmdcur->prm;
       printfstdout("    ");

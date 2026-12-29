@@ -52,7 +52,10 @@ struct vallist;
 struct vallist {
   struct vallist *next;
   char *name;
-  void *val;
+  union {
+    struct cmdlist *cmd;
+    char *str;
+  } val;
   int func;
   int arg;
 };

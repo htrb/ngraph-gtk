@@ -1027,14 +1027,14 @@ create_vallist(const char *name, const char *val)
   }
 
   if (val) {
-    valnew->val = g_strdup(val);
-    if (valnew->val == NULL) {
+    valnew->val.str = g_strdup(val);
+    if (valnew->val.str == NULL) {
       g_free(valnew->name);
       g_free(valnew);
       return NULL;
     }
   } else {
-    valnew->val = NULL;
+    valnew->val.str = NULL;
   }
 
   return valnew;
@@ -1048,9 +1048,9 @@ free_vallist(struct vallist *val)
 
   g_free(val->name);
   if (val->func)
-    cmdfree(val->val);
+    cmdfree(val->val.cmd);
   else
-    g_free(val->val);
+    g_free(val->val.str);
   g_free(val);
 }
 
@@ -1185,7 +1185,7 @@ getval(struct nshell *nshell,const char *name)
 
   nhash_get_ptr(nshell->valroot, name, (void **) &val);
   if (val && ! val->func) {
-    return val->val;
+    return val->val.str;
   }
   return NULL;
 }
@@ -1242,7 +1242,7 @@ addfunc(struct nshell *nshell,char *name,struct cmdlist *val)
     return NULL;
   }
 
-  cmdcur = valcur->val;
+  cmdcur = valcur->val.cmd;
   cmdprev = NULL;
   while (cmdcur) {
     cmdprev = cmdcur;
@@ -1256,7 +1256,7 @@ addfunc(struct nshell *nshell,char *name,struct cmdlist *val)
   }
 
   if (cmdprev == NULL) {
-    valcur->val = cmdnew;
+    valcur->val.cmd = cmdnew;
   } else {
     cmdprev->next = cmdnew;
   }
@@ -1302,7 +1302,7 @@ getfunc(struct nshell *nshell,const char *name)
 
   nhash_get_ptr(nshell->valroot, name, (void **) &val);
   if (val && val->func) {
-    return val->val;
+    return val->val.cmd;
   }
   return FALSE;
 }
@@ -2098,7 +2098,7 @@ copy_func(struct nshell *nshell, struct nhash *h, struct vallist *val)
   if (nhash_get_ptr(nshell->valroot, h->key, (void **) &new_val)) return -1;
   if (new_val == NULL) return -1;
 
-  new_val->val = cmdlist_dup(val->val);
+  new_val->val.cmd = cmdlist_dup(val->val.cmd);
 
   return 0;
 }
@@ -2114,7 +2114,7 @@ copy_val(struct nhash *h, void *data)
   if (val->func) {
     return copy_func(nshell, h, val);
   }
-  return addval(nshell, h->key, val->val) == NULL;
+  return addval(nshell, h->key, val->val.str) == NULL;
 }
 
 static int
@@ -4018,7 +4018,7 @@ set_env_val(struct nhash *h, void *data)
 
   r = getexp(arg->nshell, valcur->name);
   if (r || valcur->arg) {
-    val = valcur->val;
+    val = valcur->val.str;
   } else if ((env = g_getenv(valcur->name))) {
     val = env;
   } else {
