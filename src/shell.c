@@ -2128,7 +2128,7 @@ static int
 execute_sub_shell(struct nshell *parent, const char *script)
 {
   struct nshell *nshell;
-  int rval, status;
+  int rval;
 
   nshell = newshell_raw();
   if (nshell == NULL)
@@ -2162,12 +2162,10 @@ execute_sub_shell(struct nshell *parent, const char *script)
   nshell->optionx = parent->optionx;
 
   rval = cmdexecute(nshell, script);
-  status = nshell->status;
+  parent->status = nshell->status;
   delshell(nshell);
   if (nchdir(cwd)) rval = -1;
   g_free(cwd);
-
-  if (rval == 0) parent->status = status;
 
   return rval;
 }
