@@ -271,12 +271,12 @@ assert_result "8-15. Repeated function copying" "$res8" "$(printf 'alpha\nalpha\
 
 # 16. Current directory restoration
 cwd=$(pwd)
-res8=$(cd /tmp; pwd)
-assert_result "8-16-1. Current directory restoration" "$res8" "/tmp"
+res8=$(cd ../; pwd)
+assert_result "8-16-1. Current directory restoration" "$res8" "$(dirname $(pwd))"
 res8=$(pwd)
 assert_result "8-16-2. Current directory restoration" "$res8" "$cwd"
-res8=`cd /tmp; pwd`
-assert_result "8-16-3. Current directory restoration" "$res8" "/tmp"
+res8=`cd ../; pwd`
+assert_result "8-16-3. Current directory restoration" "$res8" "$(dirname $(pwd))"
 res8=$(pwd)
 assert_result "8-16-4. Current directory restoration" "$res8" "$cwd"
 
@@ -295,20 +295,20 @@ res8="$a"
 assert_result "8-18-2. Unset variable isolation" "$res8" "original"
 
 res8=$(f() { echo hello; }; f)
-assert_result "8-18-1. Command after function definition" "$res8" "hello"
+assert_result "8-19-1. Command after function definition" "$res8" "hello"
 res8=$(f() { echo hello; }; echo done)
-assert_result "8-18-2. Command after function definition" "$res8" "done"
+assert_result "8-19-2. Command after function definition" "$res8" "done"
 res8=$(f() { echo hello; }; g() { echo world; }; f; g)
-assert_result "8-18-8. Command after function definition" "$res8" "$(printf 'hello\nworld')"
+assert_result "8-19-3. Command after function definition" "$res8" "$(printf 'hello\nworld')"
 
 false
 echo $(true)
 res8=$?
-assert_result "8-19-1. Status" "$res8" "0"
+assert_result "8-20-1. Status" "$res8" "0"
 
 a=$(false)
 res8=$?
-assert_result "8-19-1. Status" "$res8" "1"
+assert_result "8-20-1. Status" "$res8" "1"
 
 PASS=$(($PASS + $success_count))
 FAIL=$(($FAIL + $failure_count))
