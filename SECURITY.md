@@ -4,5 +4,5 @@
 
 | Version | Supported          |
 | ------- | ------------------ |
-| 6.09.x  | :white_check_mark: |
-| < 6.09  | :x:                |
+| 6.10.x  | :white_check_mark: |
+| < 6.10  | :x:                |
